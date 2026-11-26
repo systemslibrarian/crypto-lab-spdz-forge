@@ -135,7 +135,7 @@ export function varianceOverMpc(
   return { numerator, triplesUsed: used, transcripts }
 }
 
-/** Clear-text variance from the opened numerator: Var = M / n². Exact by construction. */
+/** Floating-point approximation to Var = M / n². The opened numerator is exact. */
 export function varianceFromNumerator(numerator: bigint, n: number): number {
   return Number(numerator) / (n * n)
 }

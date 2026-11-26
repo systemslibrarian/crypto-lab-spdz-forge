@@ -7,12 +7,18 @@
  * check, and divide by n² in the clear. No individual input is ever opened.
  */
 
-import { varianceFromNumerator, varianceNumeratorDirect, varianceOverMpc } from '../../spdz/protocol'
+import { varianceNumeratorDirect, varianceOverMpc } from '../../spdz/protocol'
 import { tamperShare } from '../../spdz/sharing'
 import { alphaShares, preprocess, takeTriples } from '../state'
 import { chip, clear, fe, h } from '../dom'
 
 const HOSPITALS = ['General', "St. Mary's", 'County']
+
+// Round the exact nonnegative M/9 once, at the precision shown to students.
+function formatHospitalVariance(numerator: bigint): string {
+  const units = (numerator * 10_000n + 4n) / 9n
+  return `${units / 10_000n}.${(units % 10_000n).toString().padStart(4, '0')}`
+}
 
 export function renderVariancePanel(mount: HTMLElement): void {
   const inputs = [
@@ -90,7 +96,6 @@ export function renderVariancePanel(mount: HTMLElement): void {
 
     const M = runResult.numerator.value
     const directM = varianceNumeratorDirect(values)
-    const variance = varianceFromNumerator(M, 3)
     out.append(
       h(
         'p',
@@ -105,21 +110,24 @@ export function renderVariancePanel(mount: HTMLElement): void {
         'p',
         { class: 'kv' },
         h('span', { class: 'kv-label' }, 'Population variance: '),
-        `M / 9 = ${variance.toFixed(4)}`,
+        `M / 9 = ${formatHospitalVariance(M)}`,
         ' — computed directly from the plaintext inputs it is ',
-        `${(Number(directM) / 9).toFixed(4)} `,
+        `${formatHospitalVariance(directM)} `,
         M === directM ? chip('ok', '✓', 'both sides equal') : chip('alarm', '✗', 'mismatch'),
       ),
     )
+    if (M === 0n) {
+      out.append(h('p', { class: 'note' }, 'A zero population variance means all three counts are equal. Each hospital can infer the other two counts from its own.'))
+    }
   }
 
   mount.append(
     h(
       'p',
       {},
-      'Three hospitals want the variance of their patient counts without revealing any count. Variance needs Σv² — a multiplication — so the addition-only approach of the sibling ',
+      'Three hospitals want the population variance without opening individual counts. This circuit squares the shared counts, which requires multiplication. The sibling ',
       h('a', { href: 'https://systemslibrarian.github.io/crypto-lab-silent-tally/' }, 'silent-tally'),
-      ' demo (semi-honest, sums only) cannot compute it. SPDZ can, and maliciously-securely.',
+      ' demo adds shares. Here the four authenticated multiplications let the hospitals open the variance numerator without separately opening the sum or the sum of squares.',
     ),
     h(
       'div',

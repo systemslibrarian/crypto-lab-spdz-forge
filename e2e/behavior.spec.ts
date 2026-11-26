@@ -105,6 +105,23 @@ test('honest variance matches the direct plaintext computation', async ({ page }
   await expect(page.locator('#panel-var').getByText('6450').first()).toBeVisible()
 })
 
+test('hospital variance rounds the exact fraction and explains an all-equal result', async ({ page }) => {
+  await page.goto('.')
+  for (const [i, count] of ['0', '0', '990004'].entries()) {
+    await page.locator(`#var-${i}`).fill(count)
+  }
+  const run = page.getByRole('button', { name: 'Compute variance over MPC' })
+  await run.click()
+  const result = page.locator('#var-out')
+  await expect(result).toContainText('217801760003.5556')
+  await expect(result).not.toContainText('217801760003.5555')
+  await page.locator('#var-2').fill('0')
+  await expect(result).toBeEmpty()
+  await run.click()
+  await expect(result).toContainText('0.0000')
+  await expect(result).toContainText('all three counts are equal')
+})
+
 test('empty bank fails closed and preprocessing unblocks it', async ({ page }) => {
   await page.goto('.')
   // Drain the initial 8 triples: two variance runs consume 8.
