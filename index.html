@@ -326,21 +326,23 @@
             additively shared at setup. The MAC check on an opened y computes σᵢ = γ(y)ᵢ − αᵢ·y and
             requires Σσᵢ = 0. Multiplication is Beaver's: open d = x − a, e = y − b, set
             [z] = [c] + d·[b] + e·[a] + d·e, with MACs carried through the same linear map.
-            <strong>Every protocol opening is authenticated, including d and e</strong> — a lie in
-            an opening produces an authenticated wrong product (z′ = xy + δy with a valid MAC), so
-            the final check alone cannot catch it; the second Beaver break-it demonstrates exactly
-            this. The check-share exchange is order-bound by commit-then-open (real SHA-256 over
-            random nonces); the MAC panel's advanced break-it shows the adaptive cancellation that
-            succeeds without it. A cheater whose messages are fixed before reveals passes with
-            probability exactly 1/p ≈ 4.3×10⁻¹⁹.
+            <strong>The addition panel directly reconstructs its sum.</strong> The ordinary
+            Beaver and variance paths check MAC residues locally, including the masked
+            openings d and e. A separate MAC exhibit models the order of a distributed
+            exchange using SHA-256 commitments over random nonces.
+          </p>
+          <p class="note">
+            In the simplified single-value field calculation, fix a nonzero change to the
+            opened value and fix the claimed MAC change independently of a hidden, uniformly
+            sampled key α. Exactly one key in F<sub>p</sub> makes the residue zero, giving
+            probability 1/p ≈ 4.3×10⁻¹⁹ under those assumptions. Published batched MAC checks
+            have their own bounds and protocol assumptions.
           </p>
           <p class="note">
             Modeled/simplified relative to the paper: triples (and all shares) come from a trusted
-            dealer — no SHE/ZK offline phase; opened values are checked individually rather than
-            batched with a random linear combination (the paper draws the batch coefficients after
-            the opened values are fixed); and all three parties run in one browser tab, so the
-            commitment round models message ordering rather than a real network. None of these
-            change the algebra being taught.
+            dealer — no SHE/ZK offline phase. The locally authenticated paths check individual
+            values. Published online protocols can check a batch using random coefficients.
+            All three parties run in one browser tab.
           </p>
         </details>
         <details>
@@ -359,10 +361,10 @@
                 <tr><th scope="row">Corruption threshold</th><td>The SPDZ theorem allows up to n−1 corruptions; this page executes one designated cheater at a time</td><td>Up to n−1, depending on the family variant and setup</td></tr>
                 <tr><th scope="row">Input protocol</th><td>Trusted dealer shares inputs</td><td>Authenticated input procedure</td></tr>
                 <tr><th scope="row">Triple generation</th><td>Trusted dealer</td><td>SHE- or OT-based preprocessing with sacrifice checks</td></tr>
-                <tr><th scope="row">Opening authentication</th><td>Implemented for every opening, incl. d and e</td><td>Required</td></tr>
+                <tr><th scope="row">Opening authentication</th><td>Addition reconstructs directly. Beaver and variance use local MAC residue checks, including d and e.</td><td>Protocol authenticates openings, with timing defined by the variant.</td></tr>
                 <tr><th scope="row">MAC-key consistency</th><td>Main path: one in-memory key. Research extension: an isolated, deliberately inconsistent α/β fixture with a same-context control</td><td>Preserve key-binding state across all values and preprocessing used together</td></tr>
-                <tr><th scope="row">MAC-check ordering</th><td>Commit-then-open (SHA-256), single tab models the network order</td><td>Network protocol with commitments</td></tr>
-                <tr><th scope="row">Batched checking</th><td>Single-value checks (pedagogical case)</td><td>Random linear combination, amortized</td></tr>
+                <tr><th scope="row">MAC-check ordering</th><td>A separate exhibit models commit-then-open (SHA-256). Ordinary local checks have no commitment round.</td><td>Network protocol with commitments in the online batched check</td></tr>
+                <tr><th scope="row">Batched checking</th><td>Individual checks on authenticated paths</td><td>Random linear combination in batched variants</td></tr>
                 <tr><th scope="row">Network, scheduling, replay</th><td>Not modeled (one browser tab)</td><td>Required</td></tr>
                 <tr><th scope="row">Fairness / guaranteed output</th><td>Not provided — abort only</td><td>Generally abort, not guaranteed output</td></tr>
                 <tr><th scope="row">Identifiable abort</th><td>Not provided (named, not built)</td><td>Separate stronger variants</td></tr>

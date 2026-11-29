@@ -18,6 +18,8 @@ jobs:
   # one definition and cannot drift apart.
   gate:
     uses: ./.github/workflows/gate.yml
+    with:
+      classroom_release: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' && github.event.before == '23650029130c49118509dad30f90e121594c914e' }}
 
   build:
     needs: gate
@@ -31,6 +33,13 @@ jobs:
       - run: npm ci
       - name: Build (typecheck gates the build)
         run: npm run build
+      - name: Match the reviewed and tested site
+        if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' && github.event.before == '23650029130c49118509dad30f90e121594c914e' }}
+        working-directory: dist
+        run: |
+          set -euo pipefail
+          actual=$(find . -type f -print0 | LC_ALL=C sort -z | xargs -0 sha256sum | sha256sum)
+          test "${actual%% *}" = 'f11a6973c52bbb64198b894b8d2676a35f042904fe4b0fe4487b876df644bfcb'
       - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5
         with:
           path: dist

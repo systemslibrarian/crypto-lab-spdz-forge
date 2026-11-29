@@ -49,7 +49,11 @@ export function renderVariancePanel(mount: HTMLElement): void {
           {},
           chip('warn', '⚠', 'Not enough triples banked — this computation needs 4 (three squares plus the square of the sum).'),
           ' ',
-          h('button', { type: 'button', onclick: () => { preprocess(); run() } }, 'Run preprocessing now'),
+          h('button', { type: 'button', onclick: () => {
+            preprocess()
+            run()
+            runButton.focus()
+          } }, 'Run preprocessing now'),
         ),
       )
       return
@@ -121,6 +125,7 @@ export function renderVariancePanel(mount: HTMLElement): void {
     }
   }
 
+  const runButton = h('button', { type: 'button', onclick: run }, 'Compute variance over MPC')
   mount.append(
     h(
       'p',
@@ -139,7 +144,7 @@ export function renderVariancePanel(mount: HTMLElement): void {
       { class: 'controls' },
       lieBox,
       h('label', { for: 'var-lie' }, "Scenario control: make St. Mary's lie during the final open"),
-      h('button', { type: 'button', onclick: run }, 'Compute variance over MPC'),
+      runButton,
     ),
     out,
   )

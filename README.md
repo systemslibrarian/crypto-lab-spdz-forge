@@ -38,11 +38,11 @@ Share and add secrets, step through a Beaver multiplication, reuse a triple to c
 
 ## What's Real vs Modeled
 
-**Real:** all field arithmetic (BigInt over p = 2⁶¹ − 1, uniform rejection sampling from `crypto.getRandomValues`); additive sharing; MAC shares and the check σᵢ = γ(y)ᵢ − αᵢ·y, Σσᵢ = 0; Beaver's identity; **authenticated openings for every opened value, including the intermediate d and e** (a lie in an opening produces an authenticated wrong product, so a final check alone cannot catch it — there is a regression test proving this); the commit-then-open ordering of the check-share exchange (real SHA-256 over random nonces); the triple-reuse leak; the σ-last-sender cancellation; the Off-Key residuals derived from actual authenticated shares; the abort logic. The tampering interactions run against the real verifier — no outcome is scripted.
+**Real:** field arithmetic (BigInt over p = 2⁶¹ − 1, uniform rejection sampling from `crypto.getRandomValues`), additive sharing, MAC shares and Beaver's identity. Addition directly reconstructs its sum. Ordinary Beaver and variance openings check the MAC residue Σσᵢ locally, including d and e. A separate MAC exhibit models the ordering of a distributed check-share exchange with SHA-256 commitments over random nonces. The lab runs all parties in one tab.
 
 **Modeled (stated in-page):** triples and shares come from a **trusted dealer** — the SHE/MASCOT offline phase is not built; opened values are checked individually rather than batched by random linear combination (the paper draws batch coefficients after the opened values are fixed); all parties share one tab, so the commitment round models *message ordering*, not a real network, and network adversaries (scheduling, replay) are out of scope. The Off-Key extension adapts the paper's two-party attack to this lab's three-party shares and one unbatched blind opening (λ=1). It computes z=μ·residual directly and samples μ from Fₚ*; the paper samples uniformly from Fₚ, so μ=0 gives a 1/p false-zero event that this bounded exact-predicate fixture removes. It does not implement the distributed multiplication triple that hides μ, the full private-affine MPC circuit, persistence, cross-process state, or any evaluated framework.
 
-**What it does NOT prove:** SPDZ **detects that** someone cheated — it does not compute the correct answer despite cheating, and it does not identify **who** cheated (that stronger property, *identifiable abort*, is a different protocol and is not built here). A cheater whose messages are fixed before reveals passes the MAC check with probability exactly 1/p ≈ 4.3×10⁻¹⁹ — overwhelming, not absolute; without that ordering the bound does not hold at all, which the lab demonstrates rather than hides.
+**Scope of the check:** The lab can abort on a MAC inconsistency. An abort identifies neither the correct result nor the responsible party. In the simplified single-value field calculation, fix a nonzero change to the value and fix the claimed MAC change independently of a hidden uniform key α. Exactly one key out of p makes the residue zero, so the probability is 1/p ≈ 4.3×10⁻¹⁹ under those assumptions. This calculation is separate from the bound for a published batched protocol.
 
 ### MAC-key consistency and the bounded Off-Key extension — October 25, 2026
 
@@ -62,10 +62,10 @@ This remains a **three-party trusted-dealer algebraic adaptation**, not a framew
 | Corruption threshold | The SPDZ theorem allows up to n−1 corruptions; this page executes one designated cheater at a time | Up to n−1, per family variant and setup |
 | Input protocol | Trusted dealer shares inputs | Authenticated input procedure |
 | Triple generation | Trusted dealer | SHE- or OT-based preprocessing with sacrifice checks |
-| Opening authentication | Implemented for every opening, incl. d and e | Required |
+| Opening authentication | Addition reconstructs directly. Beaver and variance use local MAC residue checks, including d and e. | Protocol authenticates openings, with timing defined by the variant. |
 | MAC-key consistency | Main path: one in-memory key. Isolated research fixture: deliberate α/β mismatch plus a same-context control | Preserve key-binding state across all values and preprocessing used together |
-| MAC-check ordering | Commit-then-open (SHA-256); single tab models the network order | Network protocol with commitments |
-| Batched checking | Single-value checks (pedagogical case) | Random linear combination, amortized |
+| MAC-check ordering | Separate SHA-256 commitment exhibit. Ordinary local checks have no commitment round. | Network protocol with commitments in the online batched check |
+| Batched checking | Individual checks on authenticated paths | Random linear combination in batched variants |
 | Network, scheduling, replay | Not modeled (one browser tab) | Required |
 | Fairness / guaranteed output | Not provided — abort only | Generally abort, not guaranteed output |
 | Identifiable abort | Not provided (named, not built) | Separate stronger variants |

@@ -78,7 +78,7 @@ export function renderAdditionPanel(mount: HTMLElement): void {
       h(
         'p',
         {},
-        'Each party added its two shares by itself. Opening the three local sums: ',
+        'Each party added its two shares by itself. Directly reconstructing the three local sums: ',
         fe(opened),
         ` — and computed directly, ${x} + ${y} = ${direct}. `,
         match
@@ -97,7 +97,7 @@ export function renderAdditionPanel(mount: HTMLElement): void {
         h(
           'p',
           { class: 'note' },
-          'Every value share travels with a MAC share — a share of α·x under the global key α nobody holds. MAC shares are additive too, so the sum is born authenticated: γ(x)ᵢ + γ(y)ᵢ is automatically a share of α·(x+y). This is why SPDZ gets addition (and every linear operation) authenticated for free.',
+          'The MAC shares add locally too: γ(x)ᵢ + γ(y)ᵢ is a share of α·(x+y). This panel carries those MAC shares through addition. Its direct reconstruction does not check a MAC.',
         ),
         h(
           'div',

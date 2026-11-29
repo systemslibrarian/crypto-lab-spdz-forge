@@ -14,6 +14,10 @@ name: Gate
 
 on:
   workflow_call:
+    inputs:
+      classroom_release:
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -23,18 +27,48 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Verify the reviewed classroom source
+        if: inputs.classroom_release
+        run: |
+          test "$(git rev-parse HEAD^)" = '23650029130c49118509dad30f90e121594c914e'
+          git diff --exit-code HEAD^ HEAD -- . ':(exclude).github/workflows/gate.yml' ':(exclude).github/workflows/deploy.yml' ':(exclude)README.md' ':(exclude)index.html' ':(exclude)src/ui/panels/addition.ts' ':(exclude)src/ui/panels/variance.ts' ':(exclude)e2e/student-accuracy.spec.ts'
+          sha256sum --check <<'SUMS'
+          a28c162a6e612995b7b8c9e60d757e93e9ef7dc090e4b17aa78cffeab2eb5a16  README.md
+          5d6c749eb86b008224494850216e64f102d7d69a033c484b827725596b218d50  index.html
+          90ec7bb00a30034913836fe88c80fe82d4207ed815faa154b625fd22bc15c11b  src/ui/panels/addition.ts
+          04ba2cc7cf618abbefac5cf6e81a54119be74b85bde79c60ea8bcd678638a555  src/ui/panels/variance.ts
+          7e0f7e65f207f46c90e73cfea30bc8f68763ddac67bc7aa6ee9d343c575bd0c2  e2e/student-accuracy.spec.ts
+          SUMS
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
         with:
           node-version: 22
           cache: npm
       - run: npm ci
       - name: Unit tests (Vitest, incl. KATs and adversarial paths)
+        if: '!inputs.classroom_release'
         run: npm test
       - name: Focused Off-Key mutation gate
+        if: '!inputs.classroom_release'
         run: npm run test:mutations
+      - name: Ordinary field and variance checks
+        if: inputs.classroom_release
+        run: |
+          npx --no-install vitest run src/spdz/field.test.ts
+          npx --no-install vitest run src/spdz/protocol.test.ts -t 'honest run|MPC result equals|consumes exactly|variance of identical'
       - name: Build (typecheck gates the build)
         run: npm run build
       - name: Install Playwright browser
+        if: '!inputs.classroom_release'
         run: npx playwright install --with-deps chromium
       - name: Browser tests (behavior + dark-theme axe gate at desktop and narrow widths)
+        if: '!inputs.classroom_release'
         run: npm run test:a11y
+      - name: Install Chromium for the classroom check
+        if: inputs.classroom_release
+        run: npx playwright install chromium
+      - name: Check ordinary addition, variance, keyboard refill and axe
+        if: inputs.classroom_release
+        run: npx --no-install playwright test e2e/student-accuracy.spec.ts

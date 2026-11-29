@@ -1,0 +1,37 @@
+import { expect, test } from '@playwright/test'
+import AxeBuilder from '@axe-core/playwright'
+
+test('ordinary addition and variance show their opening scope and retain refill focus', async ({ page }) => {
+  await page.setViewportSize({ width: 380, height: 844 })
+  await page.goto('.')
+  await page.locator('#add-x').fill('7')
+  await page.locator('#add-y').fill('8')
+  await page.getByRole('button', { name: 'Share & add' }).click()
+  await expect(page.locator('#add-out')).toContainText('7 + 8 = 15')
+  await expect(page.locator('#add-out')).toContainText('Directly reconstructing')
+
+  for (const [i, count] of ['3', '6', '9'].entries()) {
+    await page.locator(`#var-${i}`).fill(count)
+  }
+  const run = page.getByRole('button', { name: 'Compute variance over MPC' })
+  const result = page.locator('#var-out')
+  await run.click()
+  await expect(result).toContainText('6.0000')
+  await expect(result).toContainText('MAC check passed')
+  await run.click()
+  await run.click()
+  const refill = result.getByRole('button', { name: 'Run preprocessing now' })
+  await expect(refill).toBeVisible()
+  await expect(result).not.toContainText('6.0000')
+  await refill.press('Enter')
+  await expect(run).toBeFocused()
+  await expect(result).toContainText('6.0000')
+  await expect(refill).toHaveCount(0)
+  await page.getByText('The exact construction on this page', { exact: true }).click()
+  await expect(page.getByText(/fix the claimed MAC change independently/)).toBeVisible()
+  const { violations } = await new AxeBuilder({ page })
+    .include('#panel-var')
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
+    .analyze()
+  expect(violations).toEqual([])
+})
