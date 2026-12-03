@@ -54,7 +54,7 @@ test('MAC panel: same tampered shares — semi-honest accepts (ALARM), SPDZ abor
   await page.getByRole('button', { name: 'Cheat & open in both protocols' }).click()
   await expect(page.getByText('ACCEPTED — opened value 142')).toBeVisible()
   await expect(page.getByText('ALARM — a wrong answer was accepted and nobody can tell')).toBeVisible()
-  await expect(page.getByText('ABORT — no value released')).toBeVisible()
+  await expect(page.getByText('ABORT — no authenticated value accepted')).toBeVisible()
 })
 
 test('MAC panel: shifting the MAC share by α·Δ forges a valid MAC — Σσᵢ = 0, no abort', async ({ page }) => {
@@ -70,7 +70,7 @@ test('MAC panel: shifting the MAC share by α·Δ forges a valid MAC — Σσᵢ
   // The forged value is released, and the SPDZ column says so.
   await expect(page.locator('#panel-mac').getByText('ACCEPTED — opened value 142')).toHaveCount(2)
   await expect(page.getByText('ALARM — a forged value carried a valid MAC')).toBeVisible()
-  await expect(page.locator('#panel-mac').getByText('ABORT — no value released')).toHaveCount(0)
+  await expect(page.locator('#panel-mac').getByText('ABORT — no authenticated value accepted')).toHaveCount(0)
 })
 
 test('MAC panel: a MAC shift that is NOT α·Δ still aborts — no partial credit', async ({ page }) => {
@@ -79,15 +79,15 @@ test('MAC panel: a MAC shift that is NOT α·Δ still aborts — no partial cred
   await page.locator('#mac-delta').fill('100')
   await page.locator('#mac-delta-gamma').fill(String(forging - 1n))
   await page.getByRole('button', { name: 'Cheat & open in both protocols' }).click()
-  await expect(page.locator('#panel-mac').getByText('ABORT — no value released')).toBeVisible()
-  await expect(page.getByText('cheating detected — the system worked')).toBeVisible()
+  await expect(page.locator('#panel-mac').getByText('ABORT — no authenticated value accepted')).toBeVisible()
+  await expect(page.getByText('MAC inconsistency detected — the opening was rejected')).toBeVisible()
 })
 
 test('GS-03: a variance abort never attributes — no hospital is named in the protocol outcome', async ({ page }) => {
   await page.goto('.')
   await page.locator('#var-lie').check()
   await page.getByRole('button', { name: 'Compute variance over MPC' }).click()
-  await expect(page.getByText('ABORT — no statistic released')).toBeVisible()
+  await expect(page.getByText('ABORT — no authenticated statistic accepted')).toBeVisible()
   const outcome = await page.locator('#panel-var .result-region').textContent()
   // The protocol-visible outcome must not name a culprit; only the clearly
   // labeled lab-control note (omniscient view) exists, and even it names no one.

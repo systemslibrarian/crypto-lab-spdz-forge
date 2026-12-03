@@ -75,18 +75,18 @@ export function renderVariancePanel(mount: HTMLElement): void {
         'p',
         { class: 'kv' },
         h('span', { class: 'kv-label' }, 'Online phase: '),
-        `${muls} multiplication${muls === 1 ? '' : 's'} completed, ${runResult.triplesUsed} triple${runResult.triplesUsed === 1 ? '' : 's'} consumed, and the public wire carried only the ${muls * 2} masked openings (d, e per multiply) plus whatever the final open released. No hospital's count was ever opened.`,
+        `${muls} multiplication${muls === 1 ? '' : 's'} completed, ${runResult.triplesUsed} triple${runResult.triplesUsed === 1 ? '' : 's'} consumed, and ${muls * 2} masked openings (d and e per completed multiplication) recorded. The circuit does not open individual hospital counts.`,
       ),
     )
 
     if (runResult.numerator.kind === 'abort') {
       out.append(
-        h('p', { class: 'kv' }, h('span', { class: 'kv-label' }, 'Protocol outcome: '), chip('neutral', '▸', 'ABORT — no statistic released')),
+        h('p', { class: 'kv' }, h('span', { class: 'kv-label' }, 'Protocol outcome: '), chip('neutral', '▸', 'ABORT — no authenticated statistic accepted')),
         h('p', { class: 'kv' }, h('span', { class: 'kv-label' }, 'Verdict: '), chip('ok', '✓', 'a MAC inconsistency was detected — abort is the correct behavior')),
         h(
           'p',
           { class: 'note' },
-          'That verdict is everything the participants learn. They do not get a corrected statistic, and nothing in the protocol transcript says which hospital cheated — abort detects, it does not attribute.',
+          'The browser withholds the result after the MAC check fails. The final opening reconstructs a candidate statistic before checking it, so participants may already have seen the candidate. The failed check gives them neither a corrected statistic nor the identity of the hospital responsible.',
         ),
         h(
           'p',

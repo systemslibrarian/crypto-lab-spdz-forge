@@ -1098,7 +1098,7 @@ export async function driveAllStates(page: Page, theme: string): Promise<void> {
   await page.fill('#mac-delta-gamma', '0');
   await page.getByRole('button', { name: 'Cheat & open in both protocols' }).click();
   await expect(page.locator('#panel-mac').getByText('ALARM — a wrong answer was accepted and nobody can tell')).toBeVisible();
-  await expect(page.locator('#panel-mac').getByText('ABORT — no value released')).toBeVisible();
+  await expect(page.locator('#panel-mac').getByText('ABORT — no authenticated value accepted')).toBeVisible();
   await expect(page.locator('#panel-mac tr.you-row .edited-tag')).toHaveCount(1);
   await scanAt('MAC cheat: semi-honest accepts a wrong answer, SPDZ aborts');
 
@@ -1233,7 +1233,7 @@ export async function driveAllStates(page: Page, theme: string): Promise<void> {
 
   await page.locator('#var-lie').check();
   await page.getByRole('button', { name: 'Compute variance over MPC' }).click();
-  await expect(page.locator('#panel-var').getByText('ABORT — no statistic released')).toBeVisible();
+  await expect(page.locator('#panel-var').getByText('ABORT — no authenticated statistic accepted')).toBeVisible();
   await expect(page.locator('#panel-var .lab-note')).toBeVisible();
   expect(await bankCount(page), 'the aborting run still burns its triples').toBe(5);
   await scanAt('variance ABORT: detection without attribution, plus the lab note');
@@ -1242,7 +1242,7 @@ export async function driveAllStates(page: Page, theme: string): Promise<void> {
   // 5 triples left, 4 needed: one more run empties the bank to 1, and the run
   // after that cannot be covered.
   await page.getByRole('button', { name: 'Compute variance over MPC' }).click();
-  await expect(page.locator('#panel-var').getByText('ABORT — no statistic released')).toBeVisible();
+  await expect(page.locator('#panel-var').getByText('ABORT — no authenticated statistic accepted')).toBeVisible();
   expect(await bankCount(page)).toBe(1);
   await page.getByRole('button', { name: 'Compute variance over MPC' }).click();
   await expect(page.locator('#panel-var .chip-warn')).toContainText('Not enough triples banked');
@@ -1251,7 +1251,7 @@ export async function driveAllStates(page: Page, theme: string): Promise<void> {
 
   // Recovery through the inline button, which preprocesses AND re-runs.
   await page.locator('#panel-var').getByRole('button', { name: 'Run preprocessing now' }).click();
-  await expect(page.locator('#panel-var').getByText('ABORT — no statistic released')).toBeVisible();
+  await expect(page.locator('#panel-var').getByText('ABORT — no authenticated statistic accepted')).toBeVisible();
   expect(await bankCount(page), '1 + 8 dealt, 4 burned by the re-run').toBe(5);
   await scanAt('recovered from the inline button and the run completed');
 

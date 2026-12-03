@@ -5,8 +5,8 @@
  * The two open paths embody the lab's thesis:
  * - semi-honest open: sum the shares, accept whatever comes out.
  * - SPDZ open: sum the shares, then run the MAC check; on failure the honest
- *   parties ABORT — no value is released. Abort means "someone cheated",
- *   not "here is the right answer anyway" and not "party j cheated".
+ *   parties abort instead of accepting the reconstructed candidate. The
+ *   failed check indicates an inconsistency without attributing it.
  */
 
 import { randFieldElement, type RandFn } from './field'
@@ -20,7 +20,7 @@ export interface SemiHonestOpen {
   value: bigint
 }
 
-/** SPDZ open: the value is released only if the MAC check passes. */
+/** SPDZ open: the returned result includes a value only after it passes the MAC check. */
 export type SpdzOpen =
   | { kind: 'accepted'; value: bigint; check: MacCheckResult }
   | { kind: 'abort'; check: MacCheckResult }
@@ -41,13 +41,13 @@ export function openSpdz(shares: AuthShares, alphaShares: readonly bigint[]): Sp
  *
  * The parties compute the integer  M = n·Σv² − (Σv)²  = n²·Var(v)
  * inside the field (n multiplications for the squares plus one for the
- * square of the sum → n+1 triples), open only M, and divide by n² in the
- * clear. Individual inputs are never opened.
+ * square of the sum → n+1 triples), then attempt to open M and divide by n²
+ * in the clear after acceptance. Individual inputs are never opened.
  *
  * Every multiplication runs through the same authenticated-opening path as
  * the Beaver panel (beaverMulChecked) — there is no private bypass. An abort
- * outcome deliberately carries NO party attribution: from inside the
- * protocol, all the participants learn is that a check failed.
+ * outcome carries no party attribution. A failed check does not erase
+ * candidates already reconstructed during openings.
  */
 // [extension] point — generalize to n parties / other statistics (covariance,
 // regression): the circuit shape below (linear ops free, one triple per
@@ -59,7 +59,7 @@ export type VarianceOutcome =
   | { kind: 'abort'; stage: 'opening' | 'final'; check: MacCheckResult }
 
 export interface VarianceRun {
-  /** Outcome for the numerator M = n²·Var — the only value ever opened. */
+  /** Outcome for the final opening of the unmasked numerator M = n²·Var. */
   numerator: VarianceOutcome
   /** Triples consumed (n + 1 on a run that reaches the final open). */
   triplesUsed: number

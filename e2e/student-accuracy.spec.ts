@@ -35,3 +35,29 @@ test('ordinary addition and variance show their opening scope and retain refill 
     .analyze()
   expect(violations).toEqual([])
 })
+
+for (const width of [1280, 380]) {
+  test(`an unauthenticated variance candidate is withheld at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 844 })
+    await page.goto('.')
+
+    const result = page.locator('#var-out')
+    const run = page.getByRole('button', { name: 'Compute variance over MPC' })
+    await run.click()
+    await expect(result).toContainText('716.6667')
+    await page.getByLabel(/Scenario control: make St/).check()
+    await expect(result).toBeEmpty()
+    await run.click()
+    await expect(result).toContainText('ABORT — no authenticated statistic accepted')
+    await expect(result).toContainText('reconstructs a candidate statistic before checking it')
+    await expect(result).toContainText('8 masked openings')
+    await expect(result).not.toContainText('Population variance')
+    await expect(result).not.toContainText('MAC check passed')
+
+    const { violations } = await new AxeBuilder({ page })
+      .include('#panel-var')
+      .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
+      .analyze()
+    expect(violations).toEqual([])
+  })
+}

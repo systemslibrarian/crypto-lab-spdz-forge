@@ -160,15 +160,15 @@ export function renderMacPanel(mount: HTMLElement): void {
     if (spdz.kind === 'abort') {
       spdzCol = verdictBlock(
         'SPDZ (MAC on)',
-        chip('neutral', '▸', 'ABORT — no value released'),
-        chip('ok', '✓', 'cheating detected — the system worked'),
+        chip('neutral', '▸', 'ABORT — no authenticated value accepted'),
+        chip('ok', '✓', 'MAC inconsistency detected — the opening was rejected'),
         h(
           'div',
           {},
           h(
             'p',
             { class: 'note' },
-            'Each party computed its check share σᵢ = γ(x)ᵢ − αᵢ·(opened value). The sum should be exactly 0; it came out ',
+            'The parties reconstruct a candidate value from the shares before checking it. Each party then computes its check share σᵢ = γ(x)ᵢ − αᵢ·(candidate value). The sum should be exactly 0; it came out ',
           ),
           h('p', { class: 'kv' }, 'Σσᵢ = ', fe(spdz.check.sum), ' ≠ 0'),
           h(
