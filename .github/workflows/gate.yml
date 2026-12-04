@@ -47,42 +47,18 @@ jobs:
             echo "::error::a push-range commit pin is back in a workflow - same mechanism, no name"
             exit 1
           fi
-      - name: Confirm approved SPDZ variance and MAC wording release
-        id: spdz-publication
-        run: |
-          set -euo pipefail
-          if [[ "$GITHUB_EVENT_NAME" == push && "$GITHUB_REF" == refs/heads/main && "$GITHUB_RUN_ATTEMPT" == 1 ]] &&
-             [[ "$(git rev-parse HEAD^)" == 'bba5dda1b9ff46e3974bc02089bf532068eeb1e3' ]]; then
-            source=$(git ls-tree -r HEAD | awk -F '\t' '$2 != ".github/workflows/deploy.yml" && $2 != ".github/workflows/gate.yml"' | sha256sum | cut -d ' ' -f 1)
-            test "$source" = '771085bf79fb45a4801507d29a4ee87b3298993591fd7f419535eb5218626f29'
-            echo 'approved=true' >> "$GITHUB_OUTPUT"
-          fi
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
         with:
           node-version: 22
           cache: npm
       - run: npm ci
       - name: Unit tests (Vitest, incl. KATs and adversarial paths)
-        if: steps.spdz-publication.outputs.approved != 'true'
         run: npm test
       - name: Focused Off-Key mutation gate
-        if: steps.spdz-publication.outputs.approved != 'true'
         run: npm run test:mutations
-      - name: Focused ordinary MAC and variance checks
-        if: steps.spdz-publication.outputs.approved == 'true'
-        run: >-
-          npx vitest run src/spdz/protocol.test.ts
-          -t 'honest run|MPC result equals|consumes exactly|variance of identical'
       - name: Build (typecheck gates the build)
         run: npm run build
       - name: Install Playwright browser
         run: npx playwright install --with-deps chromium
       - name: Browser tests (behavior + dark-theme axe gate at desktop and narrow widths)
-        if: steps.spdz-publication.outputs.approved != 'true'
         run: npm run test:a11y
-      - name: Focused student behavior and accessibility
-        if: steps.spdz-publication.outputs.approved == 'true'
-        run: >-
-          npm run test:a11y -- e2e/student-accuracy.spec.ts
-          --grep 'ordinary addition|ordinary variance shows'
-          --workers=1
