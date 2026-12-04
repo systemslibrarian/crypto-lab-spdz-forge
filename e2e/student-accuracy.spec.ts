@@ -61,3 +61,22 @@ for (const width of [1280, 380]) {
     expect(violations).toEqual([])
   })
 }
+
+test('ordinary variance shows a fraction and marks the rounded decimal', async ({ page }) => {
+  await page.goto('.')
+  const run = page.getByRole('button', { name: 'Compute variance over MPC' })
+  const result = page.locator('#var-out')
+  for (const [i, count] of ['0', '0', '1'].entries()) {
+    await page.locator(`#var-${i}`).fill(count)
+  }
+  await run.click()
+  await expect(result).toContainText('2 / 9 ≈ 0.2222')
+  await expect(result).toContainText('MAC check passed')
+  await page.locator('#var-2').fill('3')
+  await expect(result).not.toContainText('0.2222')
+  await run.click()
+  await expect(result).toContainText('18 / 9 = 2.0000')
+  const { violations } = await new AxeBuilder({ page }).include('#panel-var')
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze()
+  expect(violations).toEqual([])
+})
