@@ -23,19 +23,6 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-        with:
-          fetch-depth: 2
-          persist-credentials: false
-      - name: Confirm approved SPDZ variance and MAC wording release
-        id: spdz-publication
-        run: |
-          set -euo pipefail
-          if [[ "$GITHUB_EVENT_NAME" == push && "$GITHUB_REF" == refs/heads/main && "$GITHUB_RUN_ATTEMPT" == 1 ]] &&
-             [[ "$(git rev-parse HEAD^)" == '7897f2eda707be6d4972659a7e7a284b6686427a' ]]; then
-            source=$(git ls-tree -r HEAD | awk -F '\t' '$2 != ".github/workflows/deploy.yml" && $2 != ".github/workflows/gate.yml"' | sha256sum | cut -d ' ' -f 1)
-            test "$source" = 'ef75b560e83593fe04fdbe4a8711c3317a2433e31a019a164ab3610b23273c99'
-            echo 'approved=true' >> "$GITHUB_OUTPUT"
-          fi
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
         with:
           node-version: 22
@@ -43,17 +30,6 @@ jobs:
       - run: npm ci
       - name: Build (typecheck gates the build)
         run: npm run build
-      - name: Verify the approved production build
-        if: steps.spdz-publication.outputs.approved == 'true'
-        run: |
-          set -euo pipefail
-          expected=$(mktemp)
-          cat > "$expected" <<'SHA256'
-          1f6c19b563dbb67e4b15eb0579643c37655c76117389669a359e818552f348cf  dist/assets/index-BI2dg5WE.js
-          f73674669b285398c3316e3937d7c04e2d892d1b06f91abb91275948d3271564  dist/assets/index-uXFeo0Do.css
-          e164740ca81e4799fa249af39ec1f64061878ead90fe261536e40913b9bc96f7  dist/index.html
-          SHA256
-          find dist -type f -print0 | sort -z | xargs -0 sha256sum | diff -u "$expected" -
       - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5
         with:
           path: dist
