@@ -52,49 +52,13 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      - name: Confirm this reviewed lesson and release
-        id: lesson-scope
-        run: |
-          set -euo pipefail
-          if [[ "$GITHUB_EVENT_NAME" == push && "$GITHUB_REF" == refs/heads/main && "$GITHUB_RUN_ATTEMPT" == 1 ]] &&
-             [[ "$(git rev-parse HEAD^)" == '124cb78cb3024a29978c74af10b99b2e09f0437c' ]]; then
-            source=$(git ls-tree -r HEAD | awk -F '\t' '$2 != ".github/workflows/gate.yml"' | sha256sum | cut -d ' ' -f 1)
-            test "$source" = 'ba306819759ab2e9b8dbc6408257f88179aba4de1ca6961e577a72fdace40320'
-            echo 'approved=true' >> "$GITHUB_OUTPUT"
-          fi
-
-      - name: Standard unit tests
-        if: steps.lesson-scope.outputs.approved != 'true'
-        run: |
-          npm test
-      - name: Check reviewed lesson formulas and fixtures
-        if: steps.lesson-scope.outputs.approved == 'true'
-        run: |
-          npx --no-install vitest run src/spdz/field.test.ts src/spdz/sharing.test.ts -t 'field|round.trip|adds|reconstruct|input'
+      - name: Unit tests (Vitest, incl. KATs and adversarial paths)
+        run: npm test
       - name: Focused Off-Key mutation gate
-        if: steps.lesson-scope.outputs.approved != 'true'
         run: npm run test:mutations
       - name: Build (typecheck gates the build)
         run: npm run build
       - name: Install Playwright browser
-        if: steps.lesson-scope.outputs.approved != 'true'
         run: npx playwright install --with-deps chromium
-      - name: Install Chromium for the scoped lesson checks
-        if: steps.lesson-scope.outputs.approved == 'true'
-        run: npx playwright install chromium
-      - name: Standard browser claims and accessibility
-        if: steps.lesson-scope.outputs.approved != 'true'
-        run: |
-          npm run test:a11y
-      - name: Check the reviewed classroom paths and artifact checksum
-        if: steps.lesson-scope.outputs.approved == 'true'
-        run: |
-          set -euo pipefail
-          npx --no-install playwright test --workers=2 e2e/student-accuracy.spec.ts --grep 'ordinary addition|ordinary variance'
-          expected=$(mktemp)
-          cat > "$expected" <<'SHA256'
-          dc0dde6b3a490363372a8e14bfd1f6eb8f0c857623d69ab6b840611403453954  dist/assets/index-CbGaYm8z.js
-          f73674669b285398c3316e3937d7c04e2d892d1b06f91abb91275948d3271564  dist/assets/index-uXFeo0Do.css
-          774066b8fd524ca6b6bbd31d6cd36bde2ecb2204855704c026a370ce5493dc79  dist/index.html
-          SHA256
-          find dist -type f -print0 | LC_ALL=C sort -z | xargs -0 sha256sum | diff -u "$expected" -
+      - name: Browser tests (behavior + dark-theme axe gate at desktop and narrow widths)
+        run: npm run test:a11y
