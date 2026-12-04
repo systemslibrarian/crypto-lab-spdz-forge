@@ -12,6 +12,9 @@ test('ordinary addition and variance show their opening scope and retain refill 
   await page.getByRole('button', { name: 'Share & add' }).click()
   await expect(page.locator('#add-out')).toContainText('7 + 8 = 15')
   await expect(page.locator('#add-out')).toContainText('Directly reconstructing')
+  await expect(page.locator('#add-out')).toContainText('adding shares needs no messages')
+  await expect(page.locator('#add-out')).toContainText('Opening the sum requires bringing the result shares together')
+  await expect(page.locator('#add-out')).toContainText('The opened sum can reveal an operand')
 
   for (const [i, count] of ['3', '6', '9'].entries()) {
     await page.locator(`#var-${i}`).fill(count)
@@ -79,6 +82,12 @@ test('ordinary variance shows a fraction and marks the rounded decimal', async (
   await expect(result).not.toContainText('0.2222')
   await run.click()
   await expect(result).toContainText('18 / 9 = 2.0000')
+  await page.locator('#var-2').fill('999999')
+  await expect(result).not.toContainText('2.0000')
+  await run.click()
+  await expect(result).not.toContainText('Population variance')
+  await result.getByRole('button', { name: 'Run preprocessing now' }).click()
+  await expect(result).toContainText('1999996000002 / 9 = 222221777778.0000')
   const { violations } = await new AxeBuilder({ page }).include('#panel-var')
     .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze()
   expect(violations).toEqual([])

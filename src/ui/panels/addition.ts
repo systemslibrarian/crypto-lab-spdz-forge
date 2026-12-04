@@ -1,7 +1,7 @@
 /**
  * Panel 1 — Addition is free.
- * Shares add locally, no communication, done. Establishes the baseline the
- * Beaver panel then breaks: multiplication has no such local trick.
+ * Each party adds its shares locally. Opening the sum is a separate step
+ * that combines the parties' result shares.
  */
 
 import { addShares, openValue, shareSecret } from '../../spdz/sharing'
@@ -88,7 +88,7 @@ export function renderAdditionPanel(mount: HTMLElement): void {
       h(
         'p',
         { class: 'note' },
-        `The shares look nothing like ${x} or ${y} — each is a uniformly random field element, and any two of the three reveal nothing about the secret. Addition needed zero communication. Now try to do that for multiplication: x·y is not the sum of anything the parties hold locally. That is the problem the next panel solves.`,
+        'For each operand, any two of its three fresh additive shares reveal no information by themselves. Once the inputs are shared, adding shares needs no messages. Opening the sum requires bringing the result shares together. The opened sum can reveal an operand to someone who already knows the other. Multiplying each party’s local shares and adding those products generally gives the wrong answer.',
       ),
       h(
         'details',
