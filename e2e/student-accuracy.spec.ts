@@ -4,6 +4,9 @@ import AxeBuilder from '@axe-core/playwright'
 test('ordinary addition and variance show their opening scope and retain refill focus', async ({ page }) => {
   await page.setViewportSize({ width: 380, height: 844 })
   await page.goto('.')
+  const intro = page.locator('[aria-labelledby=intro-h]')
+  await expect(intro).toContainText('A failed check means the parties must reject the candidate result.')
+  await expect(intro).toContainText("or validate the parties' original inputs.")
   await page.locator('#add-x').fill('7')
   await page.locator('#add-y').fill('8')
   await page.getByRole('button', { name: 'Share & add' }).click()

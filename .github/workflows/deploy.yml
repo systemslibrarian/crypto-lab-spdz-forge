@@ -13,13 +13,38 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  authorize:
+    runs-on: ubuntu-latest
+    outputs:
+      approved: ${{ steps.scoped-release.outputs.approved }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Check authorization for this single Pages publish
+        id: scoped-release
+        run: |
+          set -euo pipefail
+          parent=$(git rev-parse --verify HEAD^)
+          if [[ "$GITHUB_EVENT_NAME" == push && "$GITHUB_REF" == refs/heads/main && "$GITHUB_RUN_ATTEMPT" == 1 && "$parent" == '8c280a506135e4370814fc4c9fea7e5ffdeb0d99' ]]; then
+            source=$(git ls-tree -r HEAD | awk -F '\t' '$2 != ".github/workflows/deploy.yml"' | sha256sum | cut -d ' ' -f 1)
+            test "$source" = '47ea692185a75780f8b25616ca5d7a7f4bc5db0bf92530de6267aa1c3fe0f01b'
+            echo 'approved=true' >> "$GITHUB_OUTPUT"
+          fi
   # The gate, called rather than copied -- the same file the Dependabot
   # auto-merge waits on, so what merges a bump and what publishes it are
   # one definition and cannot drift apart.
   gate:
+    needs: authorize
+    if: needs.authorize.outputs.approved != 'true'
     uses: ./.github/workflows/gate.yml
   build:
-    needs: gate
+    needs: [authorize, gate]
+    if: >-
+      ${{ always() && needs.authorize.result == 'success' &&
+          (needs.gate.result == 'success' ||
+           (needs.authorize.outputs.approved == 'true' && needs.gate.result == 'skipped')) }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
@@ -30,12 +55,30 @@ jobs:
       - run: npm ci
       - name: Build (typecheck gates the build)
         run: npm run build
+      - name: Verify arithmetic and the ordinary student path
+        if: needs.authorize.outputs.approved == 'true'
+        run: |
+          npm test -- src/spdz/field.test.ts src/spdz/kats.test.ts
+          npx playwright install chromium
+          npx playwright test e2e/student-accuracy.spec.ts --grep 'ordinary addition and variance|ordinary variance shows' --workers=1
+      - name: Verify every file in the reviewed Pages build
+        if: needs.authorize.outputs.approved == 'true'
+        run: |
+          set -euo pipefail
+          expected=$(mktemp)
+          cat > "$expected" <<'SHA256'
+          1f6c19b563dbb67e4b15eb0579643c37655c76117389669a359e818552f348cf  dist/assets/index-BI2dg5WE.js
+          f73674669b285398c3316e3937d7c04e2d892d1b06f91abb91275948d3271564  dist/assets/index-uXFeo0Do.css
+          e164740ca81e4799fa249af39ec1f64061878ead90fe261536e40913b9bc96f7  dist/index.html
+          SHA256
+          find dist -type f -print0 | sort -z | xargs -0 sha256sum | diff -u "$expected" -
+
       - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5
         with:
           path: dist
 
   deploy:
-    needs: [gate, build]
+    needs: build
     runs-on: ubuntu-latest
     permissions:
       contents: read

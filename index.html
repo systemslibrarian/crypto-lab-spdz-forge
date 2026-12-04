@@ -160,17 +160,17 @@
           <h1 class="cl-hero-title">SPDZ Forge</h1>
           <p class="cl-hero-sub">Malicious-secure arithmetic MPC · Beaver triples · MACs</p>
           <p class="cl-hero-desc">
-            Three parties multiply secret-shared numbers they cannot see — and when you, playing one
-            of them, lie about your share, the arithmetic itself catches it.
+            Three parties multiply secret-shared numbers. A MAC check helps decide whether to accept
+            the result or abort.
           </p>
         </div>
         <aside class="cl-hero-why" aria-label="Why it matters">
           <span class="cl-hero-why-label">WHY IT MATTERS</span>
           <p class="cl-hero-why-text">
             Hospitals, banks, and ad platforms already run joint computations on data none of them
-            will show the others. Semi-honest MPC only computes correctly if everyone behaves;
-            malicious-secure MPC tells you when they didn't — the difference between a statistic you
-            can publish and one a single liar silently poisoned.
+            will show the others. Semi-honest security assumes parties follow the protocol.
+            Malicious security protects the specified computation even when parties deviate, under
+            the protocol's assumptions. The protocol can abort without producing an accepted result.
           </p>
         </aside>
       </header>
@@ -182,11 +182,11 @@
           they keep secret from each other. Most classroom MPC —
           <a href="https://systemslibrarian.github.io/crypto-lab-shamir-gate/">Shamir sharing</a>,
           <a href="https://systemslibrarian.github.io/crypto-lab-garbled-gate/">Yao's garbled circuits</a>
-          — assumes every party follows the protocol and merely tries to peek. SPDZ
-          (Damgård–Pastro–Smart–Zakarias, 2012) drops that assumption: every secret share carries a
-          tiny algebraic tag (a MAC) under a key nobody holds, so a party who submits a wrong share
-          produces a tag that doesn't check out — and the honest parties abort rather than accept a
-          wrong answer.
+          — illustrates particular classroom protocols. Secure computation in the semi-honest
+          model assumes that parties follow the protocol. In SPDZ
+          (Damgård–Pastro–Smart–Zakarias, 2012), shares carry authentication under a shared MAC
+          key. A failed check means the parties must reject the candidate result. The check does
+          not identify who caused the failure or validate the parties' original inputs.
         </p>
         <p class="note">
           Everything on this page is real arithmetic in the prime field F<sub>p</sub> with
@@ -204,9 +204,9 @@
             parties follow the protocol but analyze everything they see, hoping to learn secrets.
             <br />
             <strong>Malicious:</strong> a model where corrupted parties can deviate arbitrarily —
-            send wrong values, lie about results. SPDZ is secure here, even if all but one party
-            cheats (dishonest majority): the honest party keeps its privacy, and cheating on
-            correctness is detected with overwhelming probability.
+            send wrong values or lie about results. The SPDZ protocol protects the computation
+            under its stated assumptions even when all but one party are corrupt. This classroom
+            demo illustrates one check and uses a trusted preprocessing dealer.
           </p>
         </details>
       </section>
@@ -216,7 +216,7 @@
         <h2 id="add-h">Addition is free</h2>
         <p>
           Shares of x plus shares of y are shares of x + y — each party just adds the two numbers it
-          already holds. No messages, no cost, done.
+          already holds. The local addition sends no messages. Opening the result is a separate step.
         </p>
         <div id="panel-add"></div>
       </section>

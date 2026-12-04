@@ -2,13 +2,13 @@
 
 **Malicious-secure arithmetic MPC · Beaver triples · MACs**
 
-Three parties multiply secret-shared numbers they cannot see, and when one of them lies about their share, the arithmetic itself catches it. A bounded research extension also shows why that correctness check can become a privacy oracle if an implementation mixes values authenticated under different reconstructed MAC keys.
+Three parties multiply secret-shared numbers. A MAC check helps decide whether to accept the result or abort. A bounded research extension also shows why that correctness check can become a privacy oracle if an implementation mixes values authenticated under different reconstructed MAC keys.
 
 ## What It Is
 
 An interactive, browser-only demo of **SPDZ** (Damgård–Pastro–Smart–Zakarias, 2012): additive secret sharing over the prime field **F_p with p = 2⁶¹ − 1** (the Mersenne field real frameworks like MP-SPDZ use), **Beaver multiplication triples** with a strict offline/online split, and **information-theoretic MACs** — every share carries a share of α·x under a global MAC key α that no party holds.
 
-The problem it teaches: Shamir- and Yao-style MPC assumes the parties follow the protocol (**semi-honest** security). SPDZ doesn't. In the **malicious** model, even with a **dishonest majority** (all but one party corrupted), a party who submits a wrong share produces a MAC that doesn't check — and the honest parties **abort** rather than accept a wrong answer. Semi-honest MPC computes correctly if everyone behaves. Malicious-secure MPC tells you when they didn't.
+**Semi-honest** security assumes parties follow the protocol. The SPDZ protocol protects the specified computation against active deviations under its assumptions, even when all but one party are corrupt. The check can reject a candidate result and cause an abort. It does not identify a responsible party, establish that all parties followed the protocol, or validate their private inputs.
 
 All arithmetic on the page is genuine field arithmetic in BigInt, with shares drawn from the platform CSPRNG. **This is a teaching demo, not production crypto**: the three "parties" run in one browser tab, and triples/shares come from a trusted dealer (see *What's real vs modeled* below).
 
