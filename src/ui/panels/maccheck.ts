@@ -188,7 +188,7 @@ export function renderMacPanel(mount: HTMLElement): void {
           h(
             'p',
             { class: 'note' },
-            `That bound assumes one more thing: your check share is fixed BEFORE you see anyone else's (the advanced break-it below shows why that ordering rule is load-bearing). Be precise about what just happened: SPDZ detected THAT someone cheated and refused to release a wrong answer. It did not compute the right answer despite the cheating, and it did not learn WHO cheated (that stronger property is called identifiable abort — a different protocol, not built here).`,
+            `That bound assumes one more thing: your check share is fixed BEFORE you see anyone else's (the advanced break-it below shows why that ordering rule is load-bearing). The check detected an inconsistency and the protocol did not accept the candidate as an output. A failing residue alone gives neither the correct result nor the cause or source of the inconsistency. The classroom control separately tells you which input you changed.`,
           ),
         ),
       )
@@ -246,6 +246,9 @@ export function renderMacPanel(mount: HTMLElement): void {
       '.',
     ),
     shareTable(shares, 'Authenticated shares of the value 42, as dealt'),
+    h('p', { class: 'note', id: 'mac-evidence-scope' },
+      'This local MAC check tests a field equation. A failed check indicates an inconsistency. The check alone cannot tell whether it came from deliberate tampering, an error or incompatible authentication state.'),
+
     h(
       'div',
       { class: 'controls' },
@@ -258,7 +261,7 @@ export function renderMacPanel(mount: HTMLElement): void {
     h(
       'p',
       { class: 'note' },
-      'Both controls are live. Leave the MAC shift at 0 for the ordinary cheat and the check aborts. To forge, set it to α·Δ — for the default Δ = 100 in this session that is ',
+      'Both controls are live. A nonzero value change with an unchanged MAC typically makes the check abort. The uniform-key classroom model includes a one-in-p exception. To forge, set it to α·Δ — for the default Δ = 100 in this session that is ',
       (() => {
         const el = fe(mul(macKeyOf(alphaShares), 100n))
         el.id = 'mac-forging-value'

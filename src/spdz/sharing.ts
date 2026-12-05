@@ -60,10 +60,10 @@ export function openValue(shares: AuthShares): bigint {
 // amortized MACCheck), keeping this signature per value.
 /**
  * SPDZ MAC check on an opened value y.
- * Each party computes σ_i = γ(y)_i − α_i·y and (after a commitment round,
- * modeled here) the σ_i are summed. Σσ_i = α·y_true − α·y_opened, which is 0
- * iff the opened value matches the authenticated one. A cheater who altered
- * a share passes only by guessing α — probability 1/p ≈ 2⁻⁶¹.
+ * The local calculation sums σ_i = γ(y)_i − α_i·y. The separate
+ * commitment exhibit models message ordering; this function has no such
+ * round. An honest opening gives zero. With independently fixed nonzero
+ * error and a hidden uniform field key, the one-shot false accept rate is 1/p.
  */
 export function macCheck(
   opened: bigint,
@@ -129,8 +129,8 @@ export function mulPublic(x: AuthShares, k: bigint): AuthShares {
  *
  * `delta` shifts the value share. `macDelta` shifts the MAC share, and it is
  * the whole point of the MAC-check panel: the check passes iff the cheater's
- * MAC shift equals α·delta. Leaving it at 0 is the default cheat and always
- * fails; setting it to α·delta forges successfully, which is not a hole but
+ * MAC shift equals α·delta. Leaving it at 0 for a nonzero delta typically fails under the uniform-key
+ * model; setting it to α·delta forges successfully, which is not a hole but
  * the statement of the guarantee — the check is exactly as strong as α is
  * secret, and α is additively shared so no party holds it. Anything else
  * misses, and Σσᵢ lands on α·delta − macDelta rather than 0.

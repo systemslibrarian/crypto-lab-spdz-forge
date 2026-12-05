@@ -134,6 +134,10 @@ export function renderVariancePanel(mount: HTMLElement): void {
       h('a', { href: 'https://systemslibrarian.github.io/crypto-lab-silent-tally/' }, 'silent-tally'),
       ' demo adds shares. Here the four authenticated multiplications let the hospitals open the variance numerator without separately opening the sum or the sum of squares.',
     ),
+    h('p', { class: 'note', id: 'var-output-scope' },
+      'The statistic itself can reveal information. For example, counts of 0, 0, 1 and 3, 3, 4 both give a population variance of 2/9. Knowing one hospital’s count can rule out possibilities. This browser shows all inputs so you can compare the two calculations.',
+
+    ),
     h(
       'div',
       { class: 'controls' },

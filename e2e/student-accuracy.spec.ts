@@ -70,6 +70,9 @@ for (const width of [1280, 380]) {
 
 test('ordinary variance shows a fraction and marks the rounded decimal', async ({ page }) => {
   await page.goto('.')
+  await expect(page.locator('#mac-evidence-scope')).toContainText('A failed check indicates an inconsistency');
+  await expect(page.locator('#var-output-scope')).toContainText('Knowing one hospital’s count can rule out possibilities');
+
   const run = page.getByRole('button', { name: 'Compute variance over MPC' })
   const result = page.locator('#var-out')
   for (const [i, count] of ['0', '0', '1'].entries()) {
