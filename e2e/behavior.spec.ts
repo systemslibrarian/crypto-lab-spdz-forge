@@ -130,8 +130,9 @@ test('empty bank fails closed and preprocessing unblocks it', async ({ page }) =
   await page.locator('#mul-x').fill('3')
   await page.getByRole('button', { name: 'Start multiplication' }).click()
   await expect(page.getByText('Triple bank is empty — the online phase is blocked')).toBeVisible()
-  await page.getByRole('button', { name: 'Run preprocessing now' }).click()
+  await page.getByRole('button', { name: 'Run preprocessing now' }).press('Enter')
   await expect(page.getByText('Step 1 · Share the secrets')).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Start multiplication' })).toBeFocused()
 })
 
 test('research note is visible and preserves the attack-model limits', async ({ page }) => {

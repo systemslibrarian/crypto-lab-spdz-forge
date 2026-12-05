@@ -181,7 +181,7 @@ export function renderBeaverPanel(mount: HTMLElement): void {
           h(
             'p',
             { class: 'note' },
-            'Algebra check: c + d·b + e·a + d·e = ab + (x−a)b + (y−b)a + (x−a)(y−b) = x·y. Every term is either a share the party already holds or the public d, e — so this step needs no communication at all. The MAC shares ride through the same linear algebra, so z arrives already authenticated.',
+            'Algebra check: c + d·b + e·a + d·e = ab + (x−a)b + (y−b)a + (x−a)(y−b) = x·y. Every term is either a share the party already holds or the public d, e — so this step needs no communication. The product carries MAC shares and has not yet been opened or checked.',
           ),
         )
         break
@@ -214,7 +214,7 @@ export function renderBeaverPanel(mount: HTMLElement): void {
             h(
               'p',
               { class: 'note' },
-              'The MAC shares went through the same linear combination as the value shares, so the product arrived already authenticated — no extra round, no dealer help:',
+              'The local combination prepares the product and its MAC shares together. At opening, the check uses those MAC shares to decide whether to accept the product:',
             ),
             ...r.z.map((sh, i) => h('p', { class: 'kv' }, h('span', { class: 'kv-label' }, `γ(z)${['₀', '₁', '₂'][i]} = `), fe(sh.mac))),
             h(
@@ -259,11 +259,23 @@ export function renderBeaverPanel(mount: HTMLElement): void {
       h(
         'div',
         { class: 'controls' },
-        h('button', { type: 'button', onclick: () => { if (r.step > 0) { r.step--; renderStep() } }, disabled: r.step === 0 }, '← Back'),
-        h('button', { type: 'button', onclick: () => { if (r.step < 5) { r.step++; renderStep() } }, disabled: r.step === 5 }, 'Next step →'),
+        h('button', { type: 'button', class: 'step-back', onclick: () => moveStep(-1), disabled: r.step === 0 }, '← Back'),
+        h('button', { type: 'button', class: 'step-next', onclick: () => moveStep(1), disabled: r.step === 5 }, 'Next step →'),
       ),
     )
     if (r.step === 5) renderBreakout()
+    else clear(breakout)
+  }
+
+  const moveStep = (direction: -1 | 1): void => {
+    if (!run) return
+    run.step += direction
+    renderStep()
+    const navigation = direction === 1 ? '.step-next' : '.step-back'
+    const alternate = direction === 1 ? '.step-back' : '.step-next'
+    const nextFocus = stage.querySelector<HTMLButtonElement>(`${navigation}:enabled`)
+      ?? stage.querySelector<HTMLButtonElement>(`${alternate}:enabled`)
+    nextFocus?.focus()
   }
 
   const start = (): void => {
@@ -284,7 +296,11 @@ export function renderBeaverPanel(mount: HTMLElement): void {
           {},
           chip('warn', '⚠', 'Triple bank is empty — the online phase is blocked until preprocessing runs.'),
           ' ',
-          h('button', { type: 'button', onclick: () => { preprocess(); start() } }, 'Run preprocessing now'),
+          h('button', { type: 'button', onclick: () => {
+            preprocess()
+            start()
+            startButton.focus()
+          } }, 'Run preprocessing now'),
         ),
       )
       return
@@ -528,6 +544,7 @@ export function renderBeaverPanel(mount: HTMLElement): void {
     )
   }
 
+  const startButton = h('button', { type: 'button', onclick: start }, 'Start multiplication')
   mount.append(
     h(
       'div',
@@ -536,7 +553,7 @@ export function renderBeaverPanel(mount: HTMLElement): void {
       xInput,
       h('label', { for: 'mul-y' }, 'Secret y'),
       yInput,
-      h('button', { type: 'button', onclick: start }, 'Start multiplication'),
+      startButton,
       bankChip,
     ),
     stage,
