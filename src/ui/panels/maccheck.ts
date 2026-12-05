@@ -146,20 +146,20 @@ export function renderMacPanel(mount: HTMLElement): void {
 
     const semiWrong = semi.value !== SECRET
     const semiCol = verdictBlock(
-      'Semi-honest protocol (MAC off)',
+      'Direct reconstruction (MAC unchecked)',
       chip('neutral', '▸', `ACCEPTED — opened value ${semi.value}`),
       semiWrong
         ? chip('alarm', '✗', 'ALARM — a wrong answer was accepted and nobody can tell')
-        : chip('ok', '✓', 'correct value, integrity held'),
+        : chip('neutral', '▸', 'Matches the classroom value — no MAC checked'),
       semiWrong
         ? `The true value is ${SECRET}. Every party dutifully summed the shares, got ${semi.value}, and accepted it. The protocol has no mechanism to even ask whether a share was honest — this is what "assumes the parties follow the protocol" costs. Note the MAC-share shift is irrelevant here: this protocol never looks at the MAC shares at all.`
-        : 'You shifted the value share by 0, so of course the sum is right. Set a non-zero amount to actually cheat.',
+        : 'The shares sum to the classroom value. This column only reconstructs the sum. It accepts the result without checking its integrity.',
     )
 
     let spdzCol: HTMLElement
     if (spdz.kind === 'abort') {
       spdzCol = verdictBlock(
-        'SPDZ (MAC on)',
+        'SPDZ-style local MAC check',
         chip('neutral', '▸', 'ABORT — no authenticated value accepted'),
         chip('ok', '✓', 'MAC inconsistency detected — the opening was rejected'),
         h(
@@ -199,7 +199,7 @@ export function renderMacPanel(mount: HTMLElement): void {
       // forgingMac = 0, which forces macDelta = 0, which is the honest case.)
       const forged = !honest
       spdzCol = verdictBlock(
-        'SPDZ (MAC on)',
+        'SPDZ-style local MAC check',
         chip('neutral', '▸', `ACCEPTED — opened value ${spdz.value}`),
         honest
           ? chip('ok', '✓', 'MAC check passed: Σσᵢ = 0')
@@ -247,7 +247,7 @@ export function renderMacPanel(mount: HTMLElement): void {
     ),
     shareTable(shares, 'Authenticated shares of the value 42, as dealt'),
     h('p', { class: 'note', id: 'mac-evidence-scope' },
-      'This local MAC check tests a field equation. A failed check indicates an inconsistency. The check alone cannot tell whether it came from deliberate tampering, an error or incompatible authentication state.'),
+      'The first column reconstructs the sum and accepts it without a MAC check. The second adds the local field check used in this classroom model. A failed check indicates an inconsistency. The check alone cannot tell whether it came from deliberate tampering, an error or incompatible authentication state.'),
 
     h(
       'div',

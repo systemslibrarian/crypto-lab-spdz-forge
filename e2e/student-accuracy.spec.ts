@@ -180,3 +180,29 @@ test('the Beaver walkthrough keeps keyboard focus and hides the final exhibit be
     .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze()
   expect(violations).toEqual([])
 })
+
+test('an unchanged classroom sum does not earn an integrity verdict on the unchecked path', async ({ page }) => {
+  await page.setViewportSize({ width: 380, height: 844 })
+  await page.goto('.')
+  const panel = page.locator('#panel-mac')
+  const results = panel.locator('#mac-out')
+  await panel.locator('#mac-delta').fill('0')
+  await panel.locator('#mac-delta-gamma').fill('0')
+  await panel.getByRole('button', { name: 'Cheat & open in both protocols' }).click()
+
+  const valueShares = await results.locator('table tbody tr td:first-of-type').allTextContents()
+  const modulus = (1n << 61n) - 1n
+  const sum = valueShares.reduce((total, share) => total + BigInt(share.trim()), 0n) % modulus
+  expect(sum).toBe(42n)
+  await expect(results.getByText(`ACCEPTED — opened value ${sum}`)).toHaveCount(2)
+  await expect(results.getByRole('heading', { name: 'Direct reconstruction (MAC unchecked)' })).toBeVisible()
+  await expect(results.getByText('Matches the classroom value — no MAC checked')).toBeVisible()
+  await expect(results.getByText('MAC check passed: Σσᵢ = 0')).toHaveCount(1)
+  await expect(results).not.toContainText('integrity held')
+
+  await panel.locator('#mac-delta').fill('')
+  await expect(results).toBeEmpty()
+  const { violations } = await new AxeBuilder({ page }).include('#panel-mac')
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze()
+  expect(violations).toEqual([])
+})
