@@ -34,7 +34,7 @@ interface Run {
 
 const STEP_TITLES = [
   'Step 1 · Share the secrets',
-  'Step 2 · Fetch a preprocessed triple (offline phase output)',
+  'Step 2 · Inspect the preprocessed triple',
   'Step 3 · Reveal d = x − a on the public wire',
   'Step 4 · Reveal e = y − b on the public wire',
   'Step 5 · Combine locally: zᵢ = cᵢ + d·bᵢ + e·aᵢ (+ d·e once)',
@@ -152,7 +152,7 @@ export function renderBeaverPanel(mount: HTMLElement): void {
     switch (r.step) {
       case 0:
         notes.push(
-          h('p', { class: 'note' }, 'Each secret is split into three uniformly random shares that sum to it mod p. No party can learn x or y from what it holds.'),
+          h('p', { class: 'note' }, 'Each secret is split into three shares that sum to it mod p. A single share reveals nothing about x or y. The browser has already computed this run and withdrawn one triple. Next step reveals its transcript.'),
         )
         break
       case 1:
@@ -160,7 +160,7 @@ export function renderBeaverPanel(mount: HTMLElement): void {
           h(
             'p',
             { class: 'note' },
-            'The triple (a, b, c) with c = a·b was generated before x and y existed, and a, b, c are unknown to every party — each holds only shares. In this demo a trusted dealer produces triples (the modeled part); real SPDZ makes them with somewhat-homomorphic encryption or oblivious transfer.',
+            'The triple (a, b, c) with c = a·b was generated independently of x and y and already withdrawn when you started. Each party holds only its own shares. This browser simulates a trusted dealer.',
           ),
         )
         break
@@ -205,7 +205,7 @@ export function renderBeaverPanel(mount: HTMLElement): void {
           h(
             'p',
             { class: 'note' },
-            'The triple is now spent — one multiplication, one triple, gone (watch the bank counter above). That exchange rate is the online phase’s entire price list.',
+            'This multiplication used the triple withdrawn at the start. Moving through the transcript does not change the bank balance.',
           ),
           h(
             'details',

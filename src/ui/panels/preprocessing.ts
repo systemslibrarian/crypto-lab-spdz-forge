@@ -3,7 +3,7 @@
  *
  * Triples are expensive and input-independent, so real systems bank them in
  * advance; the online phase then costs one cheap triple per multiplication.
- * The bank here is live — the other panels genuinely drain it.
+ * The ordinary multiplication and variance panels draw from this bank.
  */
 
 import { BATCH_SIZE, bankStats, onBankChange, preprocess } from '../state'
@@ -21,7 +21,7 @@ export function renderPreprocessingPanel(mount: HTMLElement): void {
         'div',
         { class: 'bank-meter' },
         h('p', { class: 'kv' }, h('span', { class: 'kv-label' }, 'Dealt (offline): '), String(dealt)),
-        h('p', { class: 'kv' }, h('span', { class: 'kv-label' }, 'Consumed (online): '), String(consumed)),
+        h('p', { class: 'kv' }, h('span', { class: 'kv-label' }, 'Withdrawn (online): '), String(consumed)),
         h('p', { class: 'kv' }, h('span', { class: 'kv-label' }, 'Available: '), String(available)),
         h(
           'div',
@@ -45,7 +45,7 @@ export function renderPreprocessingPanel(mount: HTMLElement): void {
     h(
       'p',
       {},
-      'Every multiplication anywhere on this page burns one triple from this bank. The split is the whole architecture: the offline phase is slow, heavy, and can run before the inputs even exist; the online phase is a few openings and local sums — fast enough for real workloads because all the hard work is already banked.',
+      'The ordinary multiplication walkthrough withdraws one triple as soon as you start. Variance withdraws four together before computing. The bank counts withdrawals even if you leave a walkthrough unfinished. Research panels can use their own triples.',
     ),
     stats,
     h(
@@ -56,7 +56,7 @@ export function renderPreprocessingPanel(mount: HTMLElement): void {
     h(
       'p',
       { class: 'note' },
-      'Honest scoping: in this demo a trusted dealer conjures triples instantly — that generation step is the modeled part of the page. In real SPDZ the offline phase manufactures them with somewhat-homomorphic encryption (the original 2012 paper) or oblivious transfer (MASCOT), at a cost of milliseconds-to-seconds per batch of thousands, which is exactly why they are banked ahead of time. This lab does not build triple generation, MASCOT, or Overdrive.',
+      'A simulated trusted dealer supplies input-independent triples. The original 2012 SPDZ protocol generates them with somewhat homomorphic encryption. MASCOT uses oblivious transfer. This browser models the dealer interface and does not measure the cost of either preprocessing protocol.',
     ),
   )
 }

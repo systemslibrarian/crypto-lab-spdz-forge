@@ -92,3 +92,54 @@ test('ordinary variance shows a fraction and marks the rounded decimal', async (
     .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze()
   expect(violations).toEqual([])
 })
+
+test('the shared bank counts withdrawals when a multiplication starts', async ({ page }) => {
+  await page.goto('.')
+  const bank = page.locator('#panel-pre')
+  const meter = bank.getByRole('meter')
+  const x = page.locator('#mul-x')
+  const y = page.locator('#mul-y')
+  const start = page.getByRole('button', { name: 'Start multiplication' })
+  const stage = page.locator('#mul-stage')
+
+  await expect(meter).toHaveAttribute('aria-valuenow', '8')
+  await x.fill('8')
+  await y.fill('9')
+  await start.click()
+  await expect(stage).toContainText('Step 1')
+  await expect(stage).not.toContainText('both sides equal')
+  await expect(meter).toHaveAttribute('aria-valuenow', '7')
+  await expect(bank).toContainText('Withdrawn (online): 1')
+
+  await page.getByRole('button', { name: 'Next step' }).click()
+  await expect(stage).toContainText('already withdrawn when you started')
+  for (let step = 0; step < 4; step++) {
+    await page.getByRole('button', { name: 'Next step' }).click()
+  }
+  await expect(stage).toContainText('8 × 9 mod p = 72')
+  await expect(stage).toContainText('MAC check passed')
+  await expect(meter).toHaveAttribute('aria-valuenow', '7')
+
+  await x.fill('1.5')
+  await expect(stage).toBeEmpty()
+  await start.click()
+  await expect(stage).toContainText('nothing was run')
+  await expect(meter).toHaveAttribute('aria-valuenow', '7')
+  await x.fill('0')
+  await start.click()
+  for (let step = 0; step < 5; step++) {
+    await page.getByRole('button', { name: 'Next step' }).click()
+  }
+  await expect(stage).toContainText('0 × 9 mod p = 0')
+
+  for (const [i, count] of ['3', '6', '9'].entries()) {
+    await page.locator(`#var-${i}`).fill(count)
+  }
+  await page.getByRole('button', { name: 'Compute variance over MPC' }).click()
+  await expect(page.locator('#var-out')).toContainText('4 triples withdrawn from the bank')
+  await expect(page.locator('#var-out')).toContainText('54 / 9 = 6.0000')
+  await expect(meter).toHaveAttribute('aria-valuenow', '2')
+  const { violations } = await new AxeBuilder({ page }).include('#panel-pre')
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze()
+  expect(violations).toEqual([])
+})

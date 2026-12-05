@@ -67,15 +67,15 @@ export function renderVariancePanel(mount: HTMLElement): void {
       lying ? { finalOpen: (num) => tamperShare(num, 1, 7n) } : undefined,
     )
 
-    // Counted from the run, not asserted: an abort partway through consumes
-    // fewer triples and publishes fewer openings than a completed circuit.
+    // The bank withdraws all four triples up front. Count completed
+    // multiplication transcripts separately.
     const muls = runResult.transcripts.length
     out.append(
       h(
         'p',
         { class: 'kv' },
         h('span', { class: 'kv-label' }, 'Online phase: '),
-        `${muls} multiplication${muls === 1 ? '' : 's'} completed, ${runResult.triplesUsed} triple${runResult.triplesUsed === 1 ? '' : 's'} consumed, and ${muls * 2} masked openings (d and e per completed multiplication) recorded. The circuit does not open individual hospital counts.`,
+        `${muls} multiplication${muls === 1 ? '' : 's'} completed, ${triples.length} triples withdrawn from the bank, and ${muls * 2} masked openings (d and e per completed multiplication) recorded. The circuit does not open individual hospital counts.`,
       ),
     )
 
