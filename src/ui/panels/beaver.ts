@@ -169,12 +169,12 @@ export function renderBeaverPanel(mount: HTMLElement): void {
           h(
             'p',
             { class: 'note' },
-            'd is safe to publish: a is uniformly random and used exactly once, so d = x − a is itself a uniformly random field element. Anyone watching the wire learns nothing about x. (The break-it below shows how this guarantee dies the moment a is reused.) Note the check chip: the opening itself is MAC-authenticated. That is not ceremony — the second break-it below shows the attack that slips through if the parties skip it.',
+            'For each fixed x, d = x − a is uniform when a is sampled uniformly and independently, kept secret from the observer, and used for only this multiplication. The opening d alone reveals no information about x. A public result can still reveal information about the inputs. The local MAC check checks the integrity of the opening.',
           ),
         )
         break
       case 3:
-        notes.push(h('p', { class: 'note' }, 'Same argument: fresh random b makes e = y − b a one-time pad on y.'))
+        notes.push(h('p', { class: 'note' }, 'The same conditions apply to b. With an independent, uniform, secret mask used only for this multiplication, the opening e = y − b alone reveals no information about y.'))
         break
       case 4:
         notes.push(

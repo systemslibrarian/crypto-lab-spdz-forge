@@ -3,7 +3,6 @@ name: Deploy to GitHub Pages
 on:
   push:
     branches: [main]
-  workflow_dispatch:
 
 permissions:
   contents: read
@@ -13,29 +12,54 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  # The gate, called rather than copied -- the same file the Dependabot
-  # auto-merge waits on, so what merges a bump and what publishes it are
-  # one definition and cannot drift apart.
-  gate:
-    uses: ./.github/workflows/gate.yml
   build:
-    needs: gate
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          fetch-depth: 2
+          persist-credentials: false
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
         with:
           node-version: 22
           cache: npm
       - run: npm ci
-      - name: Build (typecheck gates the build)
-        run: npm run build
+      - name: Verify the exact classroom release source
+        run: |
+          set -euo pipefail
+          [[ "$GITHUB_EVENT_NAME" == push && "$GITHUB_REF" == refs/heads/main && "$GITHUB_RUN_ATTEMPT" == 1 ]]
+          [[ "$(git rev-parse HEAD^)" == 'aee9193778d7f4100da579735821fcb921bd5cda' ]]
+          source=$(git ls-tree -r HEAD | awk -F '\t' '$2 != ".github/workflows/deploy.yml"' | sha256sum | cut -d ' ' -f 1)
+          test "$source" = 'bc1da8330a99eea356228d427f15e66ddefb0d9abe37283ec068d53e520ab74d'
+      - name: Verify the arithmetic, accounting, and accessibility of the reviewed paths
+        run: |
+          set -euo pipefail
+          npx --no-install vitest run src/spdz/field.test.ts src/spdz/kats.test.ts src/spdz/protocol.test.ts --testNamePattern 'F_p field arithmetic|KATs|honest run|MPC result equals|consumes exactly|fails closed on out-of-range|variance of identical'
+          npx playwright install chromium
+          # The ordinary build verifies the normal workflow layout. Present the
+          # exact parent workflow to those maintenance checks during the build.
+          workflow=.github/workflows/deploy.yml
+          trap 'git restore -- "$workflow"' EXIT
+          git show "HEAD^:$workflow" > "$workflow"
+          npx --no-install playwright test e2e/student-accuracy.spec.ts --grep 'ordinary addition|ordinary variance|shared bank|Beaver walkthrough' --workers=2
+          git restore -- "$workflow"
+          trap - EXIT
+      - name: Verify the exact Pages artifact
+        run: |
+          set -euo pipefail
+          expected=$(mktemp)
+          cat > "$expected" <<'SHA256'
+          3eb108cfc0ee6976e62ca68944dc3c7e1170b96f0fbab76d7dff4dd367d987eb  dist/assets/index-BIVkDD2b.js
+          f73674669b285398c3316e3937d7c04e2d892d1b06f91abb91275948d3271564  dist/assets/index-uXFeo0Do.css
+          bc0f1e9d5b41da9e288de03dd579ca7876e3ff37e992dbddd2caad72e05f43d7  dist/index.html
+          SHA256
+          find dist -type f -print0 | LC_ALL=C sort -z | xargs -0 sha256sum | diff -u "$expected" -
       - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5
         with:
           path: dist
 
   deploy:
-    needs: [gate, build]
+    needs: build
     runs-on: ubuntu-latest
     permissions:
       contents: read

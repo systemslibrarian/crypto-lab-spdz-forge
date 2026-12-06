@@ -26,7 +26,7 @@ All arithmetic on the page is genuine field arithmetic in BigInt, with shares dr
 ## When to Use It
 
 - To see why "the parties follow the protocol" is a real assumption with a real price, and what removing it costs.
-- To understand Beaver triples: why multiplication needs preprocessing, why the openings d and e are safe, and why a triple is single-use.
+- To understand Beaver triples: why multiplication needs preprocessing and why each masked opening alone reveals no information about its input when its mask is independent, uniform, secret, and used once. The published result can still reveal information about the inputs.
 - To learn what "abort" does and does not give you.
 - **Do NOT use it** to run actual multi-party computations: there is one browser tab, one memory space, and a trusted dealer. Nothing here protects real secrets.
 
