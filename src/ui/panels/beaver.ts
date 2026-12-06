@@ -518,7 +518,7 @@ export function renderBeaverPanel(mount: HTMLElement): void {
               'p',
               { class: 'note' },
               dOpen.ok
-                ? 'This session’s MAC key happens to annihilate your δ — the exactly-1/p event the security bound talks about. Reload the page for a fresh key and it will not happen again in the lifetime of the universe.'
+                ? 'This is the rare acceptance allowed by the single-check model. Every independently sampled fresh key still has the same nonzero probability under the model’s assumptions.'
                 : 'd = x − a is itself a shared value with MAC shares, so its opening is authenticated like any other. The multiplication never reaches the combine step.',
             ),
           ),

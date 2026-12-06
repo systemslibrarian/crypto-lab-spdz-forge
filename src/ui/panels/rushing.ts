@@ -110,7 +110,7 @@ function forgeBlock(run: RushingRun): HTMLElement {
     lines.push(
       chip('neutral', '▸', 'ABORT — no value released'),
       chip('ok', '✓', `OK — the forged share failed its MAC check at the ${f.abortAt === 'final' ? 'final' : f.abortAt} opening`),
-      h('p', { class: 'note' }, 'Without the real α the shifted MAC share is wrong by a random field element, and the first opening that touches it fails. This is the 1/p guarantee doing its job.'),
+      h('p', { class: 'note' }, 'A fixed deviation under an independently sampled hidden uniform key usually fails the check. This run failed; the 1/p model still allows rare acceptance.'),
     )
   }
   return h('div', { class: 'proto-col', 'data-check': '2' }, ...lines)

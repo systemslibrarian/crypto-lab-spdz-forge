@@ -335,7 +335,8 @@
             In the simplified single-value field calculation, fix a nonzero change to the
             opened value and fix the claimed MAC change independently of a hidden, uniformly
             sampled key α. Exactly one key in F<sub>p</sub> makes the residue zero, giving
-            probability 1/p ≈ 4.3×10⁻¹⁹ under those assumptions. Published batched MAC checks
+            probability 1/p ≈ 4.3×10⁻¹⁹ under those assumptions. That probability is nonzero with a fresh key.
+            Repeating the same check under the same key does not create independent trials. Published batched MAC checks
             have their own bounds and protocol assumptions.
           </p>
           <p class="note">

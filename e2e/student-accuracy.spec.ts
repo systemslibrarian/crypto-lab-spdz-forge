@@ -35,6 +35,8 @@ test('ordinary addition and variance show their opening scope and retain refill 
   await expect(refill).toHaveCount(0)
   await page.getByText('The exact construction on this page', { exact: true }).click()
   await expect(page.getByText(/fix the claimed MAC change independently/)).toBeVisible()
+  await expect(page.getByText(/That probability is nonzero with a fresh key/)).toBeVisible()
+  await expect(page.getByText(/under the same key does not create independent trials/)).toBeVisible()
   const { violations } = await new AxeBuilder({ page })
     .include('#panel-var')
     .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
