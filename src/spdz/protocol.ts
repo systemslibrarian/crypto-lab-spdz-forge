@@ -140,10 +140,16 @@ export function varianceFromNumerator(numerator: bigint, n: number): number {
   return Number(numerator) / (n * n)
 }
 
-/** Direct (non-MPC) reference: n²·Var as a plain integer, for compare-both-sides. */
+/** Plaintext reference using squared distances from the mean, scaled exactly. */
 export function varianceNumeratorDirect(inputs: readonly bigint[]): bigint {
   const n = BigInt(inputs.length)
+  if (n === 0n) return 0n
   const sum = inputs.reduce((s, v) => s + v, 0n)
-  const sumSq = inputs.reduce((s, v) => s + v * v, 0n)
-  return n * sumSq - sum * sum
+  const centeredSquares = inputs.reduce((s, v) => {
+    const scaledDeviation = n * v - sum
+    return s + scaledDeviation * scaledDeviation
+  }, 0n)
+  // Each deviation was multiplied by n. Dividing the squared sum by n
+  // removes one factor of n, leaving n² times the population variance.
+  return centeredSquares / n
 }

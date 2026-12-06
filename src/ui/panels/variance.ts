@@ -75,7 +75,7 @@ export function renderVariancePanel(mount: HTMLElement): void {
         'p',
         { class: 'kv' },
         h('span', { class: 'kv-label' }, 'Online phase: '),
-        `${muls} multiplication${muls === 1 ? '' : 's'} completed, ${triples.length} triples withdrawn from the bank, and ${muls * 2} masked openings (d and e per completed multiplication) recorded. The circuit does not open individual hospital counts.`,
+        `${muls} multiplication${muls === 1 ? '' : 's'} completed, ${triples.length} triples withdrawn from the bank, and ${muls * 2} masked openings (d and e per completed multiplication) recorded. The numerator is a separate, final opening. Individual hospital counts stay shared in the circuit.`,
       ),
     )
 
@@ -115,7 +115,7 @@ export function renderVariancePanel(mount: HTMLElement): void {
         { class: 'kv' },
         h('span', { class: 'kv-label' }, 'Population variance: '),
         `${M} / 9 ${M % 9n === 0n ? '=' : '≈'} ${formatHospitalVariance(M)}`,
-        ' — the direct calculation from the plaintext inputs displays ',
+        ' — averaging squared distances from the mean on the plaintext inputs gives ',
         `${formatHospitalVariance(directM)} `,
         M === directM ? chip('ok', '✓', 'both sides equal') : chip('alarm', '✗', 'mismatch'),
       ),
@@ -133,6 +133,9 @@ export function renderVariancePanel(mount: HTMLElement): void {
       'Three hospitals want the population variance without opening individual counts. This circuit squares the shared counts, which requires multiplication. The sibling ',
       h('a', { href: 'https://systemslibrarian.github.io/crypto-lab-silent-tally/' }, 'silent-tally'),
       ' demo adds shares. Here the four authenticated multiplications let the hospitals open the variance numerator without separately opening the sum or the sum of squares.',
+    ),
+    h('p', { class: 'note' },
+      'With three counts, the population variance is the mean of three squared distances from their mean. The circuit computes the equivalent numerator M = 3·Σv² − (Σv)² using integers, then divides by 9 after opening M. The six-digit limit keeps this numerator below the field modulus.',
     ),
     h('p', { class: 'note', id: 'var-output-scope' },
       'The statistic itself can reveal information. For example, counts of 0, 0, 1 and 3, 3, 4 both give a population variance of 2/9. Knowing one hospital’s count can rule out possibilities. This browser shows all inputs so you can compare the two calculations.',
