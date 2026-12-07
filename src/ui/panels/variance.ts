@@ -70,35 +70,46 @@ export function renderVariancePanel(mount: HTMLElement): void {
     // The bank withdraws all four triples up front. Count completed
     // multiplication transcripts separately.
     const muls = runResult.transcripts.length
+    const numerator = runResult.numerator
+    const stoppedDuringMultiplication = numerator.kind === 'abort' && numerator.stage === 'opening'
     out.append(
       h(
         'p',
         { class: 'kv' },
         h('span', { class: 'kv-label' }, 'Online phase: '),
-        `${muls} multiplication${muls === 1 ? '' : 's'} completed, ${triples.length} triples withdrawn from the bank, and ${muls * 2} masked openings (d and e per completed multiplication) recorded. The numerator is a separate, final opening. Individual hospital counts stay shared in the circuit.`,
+        `${muls} multiplication${muls === 1 ? '' : 's'} completed, ${triples.length} triples withdrawn from the bank, and ${muls * 2} masked openings (d and e per completed multiplication) recorded. Individual hospital counts stay shared in the circuit.`,
+        ' ',
+        stoppedDuringMultiplication
+          ? 'The run stopped during a multiplication. The final numerator opening was skipped.'
+          : 'The numerator is a separate, final opening and was attempted in this run.',
       ),
     )
 
-    if (runResult.numerator.kind === 'abort') {
+    if (numerator.kind === 'abort') {
       out.append(
         h('p', { class: 'kv' }, h('span', { class: 'kv-label' }, 'Protocol outcome: '), chip('neutral', '▸', 'ABORT — no authenticated statistic accepted')),
         h('p', { class: 'kv' }, h('span', { class: 'kv-label' }, 'Verdict: '), chip('ok', '✓', 'a MAC inconsistency was detected — abort is the correct behavior')),
         h(
           'p',
           { class: 'note' },
-          'The browser withholds the result after the MAC check fails. The final opening reconstructs a candidate statistic before checking it, so participants may already have seen the candidate. The failed check gives them neither a corrected statistic nor the identity of the hospital responsible.',
+          stoppedDuringMultiplication
+            ? 'A masked opening failed its check during a multiplication. Participants may already have seen that masked candidate. The circuit did not reach the statistic output.'
+            : 'The browser withholds the result after the MAC check fails. The final opening reconstructs a candidate statistic before checking it, so participants may already have seen the candidate.',
+          ' The failed check identifies an inconsistency. It does not identify a responsible hospital.',
         ),
-        h(
+      )
+      if (!stoppedDuringMultiplication && lying) {
+        out.append(h(
           'p',
           { class: 'note lab-note' },
           h('strong', {}, 'Lab control (omniscient view): '),
-          'the scenario checkbox you ticked altered one hospital’s contribution before the final reveal. You know that because you are outside the protocol looking in; the three hospitals cannot see it.',
-        ),
-      )
+          'The scenario checkbox altered one hospital’s contribution before the final check. This information comes from the classroom control.',
+        ))
+      }
       return
     }
 
-    const M = runResult.numerator.value
+    const M = numerator.value
     const directM = varianceNumeratorDirect(values)
     out.append(
       h(
@@ -120,7 +131,7 @@ export function renderVariancePanel(mount: HTMLElement): void {
         M === directM ? chip('ok', '✓', 'both sides equal') : chip('alarm', '✗', 'mismatch'),
       ),
     )
-    if (M === 0n) {
+    if (M === 0n && M === directM) {
       out.append(h('p', { class: 'note' }, 'A zero population variance means all three counts are equal. Each hospital can infer the other two counts from its own.'))
     }
   }
@@ -135,7 +146,7 @@ export function renderVariancePanel(mount: HTMLElement): void {
       ' demo adds shares. Here the four authenticated multiplications let the hospitals open the variance numerator without separately opening the sum or the sum of squares.',
     ),
     h('p', { class: 'note' },
-      'With three counts, the population variance is the mean of three squared distances from their mean. The circuit computes the equivalent numerator M = 3·Σv² − (Σv)² using integers, then divides by 9 after opening M. The six-digit limit keeps this numerator below the field modulus.',
+      'With three counts, the population variance is the mean of three squared distances from their mean. The circuit computes the equivalent numerator M = 3·Σv² − (Σv)² using integers, then divides by 9 after opening M. The six-digit limit keeps this numerator below the field modulus. If a multiplication check fails, the run stops before the final numerator opening.',
     ),
     h('p', { class: 'note', id: 'var-output-scope' },
       'The statistic itself can reveal information. For example, counts of 0, 0, 1 and 3, 3, 4 both give a population variance of 2/9. Knowing one hospital’s count can rule out possibilities. This browser shows all inputs so you can compare the two calculations.',
