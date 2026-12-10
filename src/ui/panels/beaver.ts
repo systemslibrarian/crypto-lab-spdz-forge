@@ -294,13 +294,13 @@ export function renderBeaverPanel(mount: HTMLElement): void {
         h(
           'p',
           {},
-          chip('warn', '⚠', 'Triple bank is empty — the online phase is blocked until preprocessing runs.'),
-          ' ',
+          chip('warn', '⚠', 'This attempt stopped because the triple bank was empty.'),
+          ' Retrying deals a batch only if the bank is still empty. ',
           h('button', { type: 'button', onclick: () => {
-            preprocess()
+            if (bankStats().available === 0) preprocess()
             start()
             startButton.focus()
-          } }, 'Run preprocessing now'),
+          } }, 'Retry using the bank'),
         ),
       )
       return

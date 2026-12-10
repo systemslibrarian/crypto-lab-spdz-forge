@@ -1245,12 +1245,12 @@ export async function driveAllStates(page: Page, theme: string): Promise<void> {
   await expect(page.locator('#panel-var').getByText('ABORT — no authenticated statistic accepted')).toBeVisible();
   expect(await bankCount(page)).toBe(1);
   await page.getByRole('button', { name: 'Compute variance over MPC' }).click();
-  await expect(page.locator('#panel-var .chip-warn')).toContainText('Not enough triples banked');
-  await expect(page.locator('#panel-var').getByRole('button', { name: 'Run preprocessing now' })).toBeVisible();
+  await expect(page.locator('#panel-var .chip-warn')).toContainText('This attempt stopped because the bank had fewer than four triples.');
+  await expect(page.locator('#panel-var').getByRole('button', { name: 'Retry using the bank' })).toBeVisible();
   await scanAt('variance failed closed: not enough triples, with an inline recovery');
 
   // Recovery through the inline button, which preprocesses AND re-runs.
-  await page.locator('#panel-var').getByRole('button', { name: 'Run preprocessing now' }).click();
+  await page.locator('#panel-var').getByRole('button', { name: 'Retry using the bank' }).click();
   await expect(page.locator('#panel-var').getByText('ABORT — no authenticated statistic accepted')).toBeVisible();
   expect(await bankCount(page), '1 + 8 dealt, 4 burned by the re-run').toBe(5);
   await scanAt('recovered from the inline button and the run completed');
@@ -1265,12 +1265,12 @@ export async function driveAllStates(page: Page, theme: string): Promise<void> {
   await scanAt('a multiplication run on the last triple in the bank');
 
   await page.getByRole('button', { name: 'Start multiplication' }).click();
-  await expect(page.locator('#panel-beaver .chip-warn')).toContainText('Triple bank is empty');
-  await expect(page.locator('#panel-beaver').getByRole('button', { name: 'Run preprocessing now' })).toBeVisible();
+  await expect(page.locator('#panel-beaver .chip-warn')).toContainText('This attempt stopped because the triple bank was empty.');
+  await expect(page.locator('#panel-beaver').getByRole('button', { name: 'Retry using the bank' })).toBeVisible();
   await expect(page.locator('#panel-pre .meter')).toHaveAttribute('aria-valuenow', '0');
   await scanAt('the online phase blocked on an empty bank, gauge at zero');
 
-  await page.locator('#panel-beaver').getByRole('button', { name: 'Run preprocessing now' }).click();
+  await page.locator('#panel-beaver').getByRole('button', { name: 'Retry using the bank' }).click();
   await expect(page.locator('.step-title')).toHaveText(/^Step 1 · Share the secrets/);
   expect(await bankCount(page), '0 + 8 dealt, 1 consumed by the restarted run').toBe(7);
   await scanAt('unblocked by preprocessing and the multiplication restarted');

@@ -26,7 +26,7 @@ test('ordinary addition and variance show their opening scope and retain refill 
   await expect(result).toContainText('MAC check passed')
   await run.click()
   await run.click()
-  const refill = result.getByRole('button', { name: 'Run preprocessing now' })
+  const refill = result.getByRole('button', { name: 'Retry using the bank' })
   await expect(refill).toBeVisible()
   await expect(result).not.toContainText('6.0000')
   await refill.press('Enter')
@@ -95,7 +95,7 @@ test('ordinary variance shows a fraction and marks the rounded decimal', async (
   await expect(result).not.toContainText('2.0000')
   await run.click()
   await expect(result).not.toContainText('Population variance')
-  await result.getByRole('button', { name: 'Run preprocessing now' }).click()
+  await result.getByRole('button', { name: 'Retry using the bank' }).click()
   await expect(result).toContainText('1999996000002 / 9 = 222221777778.0000')
   await page.locator('#var-2').fill('1000000')
   await expect(result).toBeEmpty()
@@ -225,3 +225,31 @@ test('an unchanged classroom sum does not earn an integrity verdict on the unche
     .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze()
   expect(violations).toEqual([])
 })
+
+for (const retryCase of [
+  { panel: 'Beaver', action: 'Start multiplication', selector: '#mul-stage', evidence: 'Step 1', left: '7' },
+  { panel: 'variance', action: 'Compute variance over MPC', selector: '#var-out', evidence: '716.6667', left: '4' },
+]) {
+  test(`the ${retryCase.panel} retry uses triples already replenished by another panel`, async ({ page }) => {
+    await page.goto('.')
+    const bank = page.locator('#panel-pre')
+    const meter = bank.getByRole('meter')
+    const variance = page.getByRole('button', { name: 'Compute variance over MPC' })
+    const action = page.getByRole('button', { name: retryCase.action })
+    const result = page.locator(retryCase.selector)
+
+    await variance.click()
+    await variance.click()
+    await expect(meter).toHaveAttribute('aria-valuenow', '0')
+    await action.click()
+    await bank.getByRole('button', { name: 'Run preprocessing (deal 8 triples)' }).click()
+    await expect(meter).toHaveAttribute('aria-valuenow', '8')
+    await expect(bank).toContainText('Dealt (offline): 16')
+
+    await result.getByRole('button', { name: /Run preprocessing now|Retry using the bank/ }).press('Enter')
+    await expect(action).toBeFocused()
+    await expect(result).toContainText(retryCase.evidence)
+    await expect(meter).toHaveAttribute('aria-valuenow', retryCase.left)
+    await expect(bank).toContainText('Dealt (offline): 16')
+  })
+}

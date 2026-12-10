@@ -9,10 +9,11 @@
 
 import { varianceNumeratorDirect, varianceOverMpc } from '../../spdz/protocol'
 import { tamperShare } from '../../spdz/sharing'
-import { alphaShares, preprocess, takeTriples } from '../state'
+import { alphaShares, bankStats, preprocess, takeTriples } from '../state'
 import { chip, clear, fe, h } from '../dom'
 
 const HOSPITALS = ['General', "St. Mary's", 'County']
+const TRIPLES_NEEDED = HOSPITALS.length + 1
 
 // Round the exact nonnegative M/9 once, at the precision shown to students.
 function formatHospitalVariance(numerator: bigint): string {
@@ -41,19 +42,19 @@ export function renderVariancePanel(mount: HTMLElement): void {
       }
       values.push(BigInt(v))
     }
-    const triples = takeTriples(4)
+    const triples = takeTriples(TRIPLES_NEEDED)
     if (!triples) {
       out.append(
         h(
           'p',
           {},
-          chip('warn', '⚠', 'Not enough triples banked — this computation needs 4 (three squares plus the square of the sum).'),
-          ' ',
+          chip('warn', '⚠', 'This attempt stopped because the bank had fewer than four triples.'),
+          ' Retrying deals a batch only if there are still too few triples. ',
           h('button', { type: 'button', onclick: () => {
-            preprocess()
+            if (bankStats().available < TRIPLES_NEEDED) preprocess()
             run()
             runButton.focus()
-          } }, 'Run preprocessing now'),
+          } }, 'Retry using the bank'),
         ),
       )
       return
