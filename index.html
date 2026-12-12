@@ -398,8 +398,8 @@
           <a href="https://systemslibrarian.github.io/crypto-lab-silent-tally/">silent-tally</a>.
           Not an oblivious-transfer lab (<a href="https://systemslibrarian.github.io/crypto-lab-ot-gate/">ot-gate</a>).
           It does not build triple generation (SHE or MASCOT/Overdrive) — triples are dealt by a
-          trusted dealer here — and it does not build identifiable abort: when SPDZ aborts, you
-          learn that someone cheated, not who.
+          trusted dealer here. A failed MAC check establishes that the authentication data and
+          the candidate value disagree. It leaves the cause and any responsible party unresolved.
         </p>
       </section>
     </main>
