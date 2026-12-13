@@ -195,12 +195,12 @@ test('editable panel controls retire results produced for earlier inputs', async
   await page.getByRole('button', { name: 'Share & add' }).click()
   await expect(page.locator('#add-out')).not.toBeEmpty()
   await page.locator('#add-x').fill('13')
-  await expect(page.locator('#add-out')).toBeEmpty()
+  await expect(page.locator('#add-out')).toHaveText('Addition evidence cleared. Share and add again for the current inputs.')
 
   await page.getByRole('button', { name: 'Start multiplication' }).click()
   await expect(page.locator('#mul-stage')).toContainText('Step 1')
   await page.locator('#mul-y').fill('8')
-  await expect(page.locator('#mul-stage')).toBeEmpty()
+  await expect(page.locator('#mul-stage')).toHaveText('Multiplication evidence cleared. Start again for the current inputs.')
   await expect(page.locator('#mul-breakout')).toBeEmpty()
 
   await page.getByRole('button', { name: 'Cheat & open in both protocols' }).click()
@@ -236,7 +236,7 @@ test('nested Beaver attack controls retire their earlier evidence', async ({ pag
   await expect(page.locator('#mul-opening-out')).toBeEmpty()
 
   await page.locator('#mul-x').fill('9')
-  await expect(page.locator('#mul-stage')).toBeEmpty()
+  await expect(page.locator('#mul-stage')).toHaveText('Multiplication evidence cleared. Start again for the current inputs.')
   await expect(page.locator('#mul-breakout')).toBeEmpty()
 })
 

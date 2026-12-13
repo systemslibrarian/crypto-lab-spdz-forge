@@ -21,7 +21,13 @@ export function renderAdditionPanel(mount: HTMLElement): void {
   const yInput = h('input', { id: 'add-y', type: 'text', inputmode: 'numeric', value: '30' })
   const out = h('div', { id: 'add-out', class: 'result-region', role: 'status', 'aria-live': 'polite' })
 
-  for (const input of [xInput, yInput]) input.addEventListener('input', () => clear(out))
+  const retired = h('p', { class: 'note' }, 'Addition evidence cleared. Share and add again for the current inputs.')
+  for (const input of [xInput, yInput]) {
+    input.addEventListener('input', () => {
+      if (!out.firstChild || out.firstChild === retired) return
+      out.replaceChildren(retired)
+    })
+  }
 
   const run = (): void => {
     clear(out)

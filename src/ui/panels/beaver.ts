@@ -55,10 +55,12 @@ export function renderBeaverPanel(mount: HTMLElement): void {
   const breakout = h('div', { id: 'mul-breakout' })
   let run: Run | null = null
 
+  const retired = h('p', { class: 'note' }, 'Multiplication evidence cleared. Start again for the current inputs.')
   const retireRun = (): void => {
     run = null
-    clear(stage)
     clear(breakout)
+    if (!stage.firstChild || stage.firstChild === retired) return
+    stage.replaceChildren(retired)
   }
   for (const input of [xInput, yInput]) input.addEventListener('input', retireRun)
 
