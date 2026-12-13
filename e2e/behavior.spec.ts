@@ -116,7 +116,7 @@ test('hospital variance rounds the exact fraction and explains an all-equal resu
   await expect(result).toContainText('217801760003.5556')
   await expect(result).not.toContainText('217801760003.5555')
   await page.locator('#var-2').fill('0')
-  await expect(result).toBeEmpty()
+  await expect(result).toHaveText('Variance evidence cleared. Compute again for the current settings.')
   await run.click()
   await expect(result).toContainText('0.0000')
   await expect(result).toContainText('all three counts are equal')
@@ -216,7 +216,7 @@ test('editable panel controls retire results produced for earlier inputs', async
   await page.getByRole('button', { name: 'Compute variance over MPC' }).click()
   await expect(page.locator('#var-out')).not.toBeEmpty()
   await page.locator('#var-lie').check()
-  await expect(page.locator('#var-out')).toBeEmpty()
+  await expect(page.locator('#var-out')).toHaveText('Variance evidence cleared. Compute again for the current settings.')
 })
 
 test('nested Beaver attack controls retire their earlier evidence', async ({ page }) => {

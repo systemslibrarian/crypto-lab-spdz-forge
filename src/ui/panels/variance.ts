@@ -29,7 +29,13 @@ export function renderVariancePanel(mount: HTMLElement): void {
   ]
   const lieBox = h('input', { id: 'var-lie', type: 'checkbox' })
   const out = h('div', { id: 'var-out', class: 'result-region', role: 'status', 'aria-live': 'polite' })
-  for (const input of [...inputs, lieBox]) input.addEventListener('input', () => clear(out))
+  const retired = h('p', { class: 'note' }, 'Variance evidence cleared. Compute again for the current settings.')
+  for (const input of [...inputs, lieBox]) {
+    input.addEventListener('input', () => {
+      if (!out.firstChild || out.firstChild === retired) return
+      out.replaceChildren(retired)
+    })
+  }
 
   const run = (): void => {
     clear(out)
