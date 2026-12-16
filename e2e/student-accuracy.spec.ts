@@ -188,6 +188,8 @@ test('the Beaver walkthrough keeps keyboard focus and hides the final exhibit be
   await expect(stage).toContainText('the opening e = y − b alone reveals no information about y')
   await next.press('Enter')
   await expect(stage).toContainText('Step 5')
+  await expect(stage).toContainText('P₀ adds the public d·e once to its value share')
+  await expect(stage).toContainText('Each party adds αᵢ·d·e to its MAC share')
   await expect(stage).toContainText('has not yet been opened or checked')
   await expect(stage).not.toContainText('MAC check passed')
   await next.press('Enter')

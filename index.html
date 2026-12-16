@@ -325,7 +325,8 @@
             CSPRNG. Sharing: x ↦ (x₀, x₁, x₂) additive, with γ(x)ᵢ additive shares of α·x; α itself
             additively shared at setup. The MAC check on an opened y computes σᵢ = γ(y)ᵢ − αᵢ·y and
             requires Σσᵢ = 0. Multiplication is Beaver's: open d = x − a, e = y − b, set
-            [z] = [c] + d·[b] + e·[a] + d·e, with MACs carried through the same linear map.
+            [z] = [c] + d·[b] + e·[a] + d·e. In this implementation, only party P₀ adds the public
+            constant d·e to its value share. Each party adds αᵢ·d·e to its MAC share.
             <strong>The addition panel directly reconstructs its sum.</strong> The ordinary
             Beaver and variance paths check MAC residues locally, including the masked
             openings d and e. A separate MAC exhibit models the order of a distributed

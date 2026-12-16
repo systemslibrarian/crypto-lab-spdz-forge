@@ -183,7 +183,7 @@ export function renderBeaverPanel(mount: HTMLElement): void {
           h(
             'p',
             { class: 'note' },
-            'Algebra check: c + d·b + e·a + d·e = ab + (x−a)b + (y−b)a + (x−a)(y−b) = x·y. Every term is either a share the party already holds or the public d, e — so this step needs no communication. The product carries MAC shares and has not yet been opened or checked.',
+            'Algebra check: c + d·b + e·a + d·e = ab + (x−a)b + (y−b)a + (x−a)(y−b) = x·y. P₀ adds the public d·e once to its value share. Each party adds αᵢ·d·e to its MAC share. This step needs no communication. The product carries MAC shares and has not yet been opened or checked.',
           ),
         )
         break
