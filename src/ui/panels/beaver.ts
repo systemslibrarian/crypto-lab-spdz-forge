@@ -366,19 +366,28 @@ export function renderBeaverPanel(mount: HTMLElement): void {
       }
       const diff = sub(r.d, transcript.d)
       const trueDiff = sub(r.x, x2)
-      const leaked = diff === trueDiff
+      const differencesMatch = diff === trueDiff
+      let verdict: HTMLElement
+      if (reuse) {
+        verdict = differencesMatch
+          ? chip('alarm', '✗', 'LEAK: the public wire just revealed x − x′ — same a in both runs, so it cancels out')
+          : chip('warn', '⚠', 'Unexpected difference in the reused-triple comparison.')
+      } else {
+        const observation = differencesMatch
+          ? 'the differences happen to match'
+          : 'the differences differ in this run'
+        verdict = chip('neutral', '▸', `Fresh triple: ${observation}`)
+      }
       out.append(
         h('p', { class: 'kv' }, 'First run published d = ', fe(r.d), '; this run published d′ = ', fe(transcript.d), '.'),
-        h('p', { class: 'kv' }, 'Anyone on the wire computes d − d′ = ', fe(diff), ' and x − x′ actually is ', fe(trueDiff), '. '),
-        leaked
-          ? chip('alarm', '✗', 'LEAK: the public wire just revealed x − x′ — same a in both runs, so it cancels out')
-          : chip('ok', '✓', 'No leak: a fresh random a′ masks the difference — d − d′ is uniformly random junk'),
+        h('p', { class: 'kv' }, 'Public wire difference d − d′ = ', fe(diff), '. Classroom comparison: the true input difference x − x′ = ', fe(trueDiff), '.'),
+        verdict,
         h(
           'p',
           { class: 'note' },
           reuse
             ? 'This is why the honest code path refuses a consumed triple. The "d leaks nothing" proof needs a to be uniform AND single-use — reuse silently deletes the second condition.'
-            : 'With one-time randomness the wire carries only one-time-pad ciphertext. This is the guarantee reuse destroys.',
+            : 'For fixed inputs and a fixed first mask, an independently uniform, secret fresh mask makes the public difference uniform over Fₚ. The two differences match with probability 1/p. One match cannot establish reuse.',
         ),
       )
     }

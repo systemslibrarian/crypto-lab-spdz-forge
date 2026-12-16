@@ -143,7 +143,7 @@ test('the shared bank counts withdrawals when a multiplication starts', async ({
   await expect(meter).toHaveAttribute('aria-valuenow', '7')
 
   await x.fill('1.5')
-  await expect(stage).toBeEmpty()
+  await expect(stage).toHaveText('Multiplication evidence cleared. Start again for the current inputs.')
   await start.click()
   await expect(stage).toContainText('nothing was run')
   await expect(meter).toHaveAttribute('aria-valuenow', '7')
@@ -162,6 +162,35 @@ test('the shared bank counts withdrawals when a multiplication starts', async ({
   await expect(page.locator('#var-out')).toContainText('54 / 9 = 6.0000')
   await expect(meter).toHaveAttribute('aria-valuenow', '2')
   const { violations } = await new AxeBuilder({ page }).include('#panel-pre')
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze()
+  expect(violations).toEqual([])
+})
+
+test('a chance match from a fresh triple does not assert reuse', async ({ page }) => {
+  await page.addInitScript(() => {
+    const random = crypto.getRandomValues.bind(crypto)
+    // Exercise equality at the UI boundary using only the ordinary fresh route.
+    // Equal draws stand in for the rare outcome of independent sampling.
+    Object.defineProperty(crypto, 'getRandomValues', {
+      value(array: ArrayBufferView<ArrayBuffer>) {
+        return array instanceof BigUint64Array ? array.fill(7n) : random(array)
+      },
+    })
+  })
+  await page.goto('.')
+  const bank = page.locator('#panel-pre').getByRole('meter')
+  await page.getByRole('button', { name: 'Start multiplication' }).click()
+  for (let step = 0; step < 5; step++) {
+    await page.getByRole('button', { name: 'Next step' }).click()
+  }
+  await expect(bank).toHaveAttribute('aria-valuenow', '7')
+  await page.getByRole('button', { name: 'Use a fresh triple' }).click()
+  await expect(bank).toHaveAttribute('aria-valuenow', '6')
+  const comparison = page.locator('#mul-reuse-out')
+  await expect(comparison).toContainText('Fresh triple: the differences happen to match')
+  await expect(comparison).toContainText('probability 1/p')
+  await expect(comparison.locator('.chip-alarm')).toHaveCount(0)
+  const { violations } = await new AxeBuilder({ page }).include('#mul-reuse-out')
     .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze()
   expect(violations).toEqual([])
 })

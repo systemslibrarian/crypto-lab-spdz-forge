@@ -72,7 +72,7 @@ This remains a **three-party trusted-dealer algebraic adaptation**, not a framew
 
 ## What Can Go Wrong
 
-- **Triple reuse** — the "d leaks nothing" argument requires a to be uniform *and single-use*; the break-it panel shows the wire leaking x − x′ the moment that's violated.
+- **Triple reuse** — the "d leaks nothing" argument requires a to be secret, uniform and single-use. With a fresh independent mask the public difference is uniform for fixed inputs and a fixed first mask. It matches the true input difference with probability 1/p. One match cannot establish reuse.
 - **Skipping the MAC check** — the direct-reconstruction column only adds the shares and accepts their sum. Matching the classroom value does not establish integrity. The other column illustrates a local SPDZ-style check, while the published protocol also defines preprocessing and how parties communicate.
 - **Trusting the dealer** — in this demo the dealer is honest by fiat; a malicious dealer could deal c ≠ a·b or leak α. Real SPDZ replaces the dealer with heavy cryptography (SHE + ZK proofs, or OT à la MASCOT).
 - **Mixing authentication contexts** — a check can still detect incorrect arithmetic while its success/failure leaks a private predicate. Preserve the preprocessing protocol's key-binding state across every batch, thread and restart whose material may be combined; plaintext key shares alone do not provide that binding.

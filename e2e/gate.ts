@@ -1071,7 +1071,8 @@ export async function driveAllStates(page: Page, theme: string): Promise<void> {
   await scanAt('triple reused: the wire leaked x − x′');
 
   await page.getByRole('button', { name: 'Use a fresh triple' }).click();
-  await expect(page.locator('#panel-beaver .chip-ok').last()).toContainText('No leak: a fresh random');
+  await expect(page.locator('#mul-reuse-out .chip-neutral')).toContainText('Fresh triple:');
+  await expect(page.locator('#mul-reuse-out')).toContainText('probability 1/p');
   expect(await bankCount(page), 'a fresh triple must be drawn from the bank').toBe(6);
   await scanAt('fresh triple: the difference stays masked');
 
