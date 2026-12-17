@@ -1021,7 +1021,9 @@ export async function driveAllStates(page: Page, theme: string): Promise<void> {
 
   const next = page.getByRole('button', { name: 'Next step →' });
   await next.click();
-  await expect(page.locator('.step-title')).toHaveText(/^Step 2 · Fetch a preprocessed triple/);
+  await expect(page.locator('.step-title')).toHaveText(/^Step 2 · Inspect the preprocessed triple/);
+  await expect(page.locator('#panel-beaver')).toContainText('already withdrawn when you started');
+  expect(await bankCount(page), 'inspecting the triple must not withdraw another').toBe(7);
   await scanAt('Beaver step 2 of 6: the preprocessed triple');
 
   await next.click();
@@ -1033,7 +1035,9 @@ export async function driveAllStates(page: Page, theme: string): Promise<void> {
   // The Back button, exercised rather than assumed — it is the only control on
   // the page that renders a state a reader has already left.
   await page.getByRole('button', { name: '← Back' }).click();
-  await expect(page.locator('.step-title')).toHaveText(/^Step 2 · Fetch a preprocessed triple/);
+  await expect(page.locator('.step-title')).toHaveText(/^Step 2 · Inspect the preprocessed triple/);
+  await expect(page.locator('#panel-beaver')).toContainText('already withdrawn when you started');
+  expect(await bankCount(page), 'inspecting the triple must not withdraw another').toBe(7);
   await expect(page.locator('#panel-beaver .wire')).toHaveCount(0);
   await scanAt('Beaver stepped back to 2 of 6, the wire withdrawn');
 
