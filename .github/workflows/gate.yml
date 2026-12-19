@@ -14,12 +14,6 @@ name: Gate
 
 on:
   workflow_call:
-    inputs:
-      ordinary_lesson_release:
-        description: "Owner-authorized publication of the checksum-pinned variance retry correction"
-        required: false
-        default: false
-        type: boolean
 permissions:
   contents: read
 
@@ -31,15 +25,6 @@ jobs:
         with:
           fetch-depth: 2
           persist-credentials: false
-      - name: Check the approved review source and its parent
-        if: ${{ inputs.ordinary_lesson_release }}
-        run: |
-          set -euo pipefail
-          test "$GITHUB_EVENT_NAME" = push
-          test "$GITHUB_REF" = refs/heads/main
-          test "$GITHUB_RUN_ATTEMPT" = 1
-          test "$(git rev-parse HEAD^)" = 43269a9d1cc659fa81a5592c4324244268489633
-          git ls-tree -r HEAD | awk -F '\t' '$2 != ".github/workflows/deploy.yml" && $2 != ".github/workflows/gate.yml"' | sha256sum | grep -Fx 'a8dbefcc3743041b282321616239593ca515cf288e100688245f11853cf65f08  -'
       - name: No reviewed-release bypass in any workflow
         # Fleet rule, 2026-11-30, reason corrected the same day. A one-time
         # "reviewed release" path swapped the ordinary gate for a narrower
@@ -64,25 +49,16 @@ jobs:
           fi
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
         with:
-          node-version: ${{ inputs.ordinary_lesson_release && '24.24.0' || '22' }}
+          node-version: 22
           cache: npm
       - run: npm ci
       - name: Unit tests (Vitest, incl. KATs and adversarial paths)
-        if: ${{ !inputs.ordinary_lesson_release }}
         run: npm test
       - name: Focused Off-Key mutation gate
-        if: ${{ !inputs.ordinary_lesson_release }}
         run: npm run test:mutations
       - name: Build (typecheck gates the build)
         run: npm run build
       - name: Install Playwright browser
         run: npx playwright install --with-deps chromium
       - name: Browser tests (behavior + dark-theme axe gate at desktop and narrow widths)
-        if: ${{ !inputs.ordinary_lesson_release }}
         run: npm run test:a11y
-      - name: Verify ordinary field and variance arithmetic
-        if: ${{ inputs.ordinary_lesson_release }}
-        run: npx vitest run src/spdz/field.test.ts src/spdz/sharing.test.ts src/spdz/beaver.test.ts src/spdz/protocol.test.ts src/ui/state.test.ts -t 'Mersenne|mod reduces|inverse|mul wraps|pow satisfies|randFieldElement|fixedSequence|round-trips|valid MAC|honestly opened|addition of shares|public addition|typical and boundary operands|25 random multiplications|single-use|honest checked multiplication|sumShares|honest run|MPC result equals|consumes exactly|out-of-range|identical inputs|preprocessing'
-      - name: Verify the ordinary student flow and keyboard accessibility
-        if: ${{ inputs.ordinary_lesson_release }}
-        run: npx playwright test e2e/variance-retry.spec.ts e2e/student-accuracy.spec.ts --workers=1 -g 'ordinary variance keeps unused|ordinary addition and variance|ordinary variance shows a fraction|variance retry uses triples already'
