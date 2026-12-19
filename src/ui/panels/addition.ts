@@ -5,6 +5,7 @@
  */
 
 import { addShares, openValue, shareSecret } from '../../spdz/sharing'
+import type { AuthShares } from '../../spdz/types'
 import { alphaShares } from '../state'
 import { chip, clear, fe, h } from '../dom'
 
@@ -22,23 +23,46 @@ export function renderAdditionPanel(mount: HTMLElement): void {
   const out = h('div', { id: 'add-out', class: 'result-region', role: 'status', 'aria-live': 'polite' })
 
   const retired = h('p', { class: 'note' }, 'Addition evidence cleared. Share and add again for the current inputs.')
-  for (const input of [xInput, yInput]) {
+  const inputs = [xInput, yInput]
+  const clearInputError = (): void => {
+    for (const input of inputs) {
+      input.removeAttribute('aria-invalid')
+      input.removeAttribute('aria-describedby')
+    }
+  }
+  for (const input of inputs) {
     input.addEventListener('input', () => {
       if (!out.firstChild || out.firstChild === retired) return
+      clearInputError()
       out.replaceChildren(retired)
     })
   }
 
   const run = (): void => {
+    clearInputError()
     clear(out)
     const x = readSmallInt(xInput)
     const y = readSmallInt(yInput)
     if (x === null || y === null) {
-      out.append(chip('warn', '⚠', 'Inputs must be whole numbers of at most 9 digits — nothing was shared.'))
+      const input = x === null ? xInput : yInput
+      const name = x === null ? 'Secret x' : 'Secret y'
+      const error = chip('warn', '⚠', `${name} must be a whole number of at most 9 digits. Nothing was shared.`)
+      error.id = 'addition-input-error'
+      out.append(error)
+      input.setAttribute('aria-invalid', 'true')
+      input.setAttribute('aria-describedby', error.id)
+      input.focus()
       return
     }
-    const xs = shareSecret(x, alphaShares)
-    const ys = shareSecret(y, alphaShares)
+    let xs: AuthShares
+    let ys: AuthShares
+    try {
+      xs = shareSecret(x, alphaShares)
+      ys = shareSecret(y, alphaShares)
+    } catch {
+      out.append(chip('warn', '⚠', 'Sharing did not finish. No sum was reconstructed. Try Share & add again.'))
+      return
+    }
     const sum = addShares(xs, ys)
     const opened = openValue(sum)
 

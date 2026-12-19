@@ -1,6 +1,47 @@
 import { expect, test } from '@playwright/test'
 import AxeBuilder from '@axe-core/playwright'
 
+test('ordinary addition identifies invalid input and supports a retry after interruption', async ({ page }) => {
+  await page.setViewportSize({ width: 380, height: 844 })
+  await page.goto('.')
+  const addition = page.getByRole('region', { name: 'Addition is free' })
+  const run = addition.getByRole('button', { name: 'Share & add' })
+  const x = addition.getByRole('textbox', { name: 'Secret x', exact: true })
+  const y = addition.getByRole('textbox', { name: 'Secret y', exact: true })
+  const out = addition.locator('#add-out')
+
+  await x.fill('19')
+  await y.fill('23')
+  await run.press('Enter')
+  await expect(out).toContainText('19 + 23 = 42')
+  await y.fill('3e2')
+  await run.press('Enter')
+  await expect(y).toBeFocused()
+  await expect(y).toHaveAttribute('aria-invalid', 'true')
+  await expect(y).toHaveAccessibleDescription(/Secret y must be a whole number.*Nothing was shared/)
+  await expect(out.getByRole('table')).toHaveCount(0)
+  await y.fill('7')
+  await expect(y).not.toHaveAttribute('aria-invalid')
+
+  await page.evaluate(() => {
+    const getRandomValues = Crypto.prototype.getRandomValues
+    Crypto.prototype.getRandomValues = function () {
+      Crypto.prototype.getRandomValues = getRandomValues
+      throw new Error('Classroom randomness unavailable')
+    }
+  })
+  await run.press('Enter')
+  await expect(run).toBeFocused()
+  await expect(out).toContainText('Sharing did not finish. No sum was reconstructed.')
+  await expect(out.getByRole('table')).toHaveCount(0)
+  await run.press('Enter')
+  await expect(out).toContainText('19 + 7 = 26')
+
+  const scan = await new AxeBuilder({ page }).include('[aria-labelledby="add-h"]')
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze()
+  expect(scan.violations).toEqual([])
+})
+
 test('ordinary addition and variance show their opening scope and retain refill focus', async ({ page }) => {
   await page.setViewportSize({ width: 380, height: 844 })
   await page.goto('.')
