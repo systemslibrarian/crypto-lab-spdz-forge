@@ -20,7 +20,8 @@ function readSmallInt(input: HTMLInputElement): bigint | null {
 export function renderAdditionPanel(mount: HTMLElement): void {
   const xInput = h('input', { id: 'add-x', type: 'text', inputmode: 'numeric', value: '12' })
   const yInput = h('input', { id: 'add-y', type: 'text', inputmode: 'numeric', value: '30' })
-  const out = h('div', { id: 'add-out', class: 'result-region', role: 'status', 'aria-live': 'polite' })
+  const status = h('div', { id: 'add-status', role: 'status' })
+  const out = h('div', { id: 'add-out', class: 'result-region' })
 
   const retired = h('p', { class: 'note' }, 'Addition evidence cleared. Share and add again for the current inputs.')
   const inputs = [xInput, yInput]
@@ -32,14 +33,16 @@ export function renderAdditionPanel(mount: HTMLElement): void {
   }
   for (const input of inputs) {
     input.addEventListener('input', () => {
-      if (!out.firstChild || out.firstChild === retired) return
+      if ((!out.firstChild && !status.firstChild) || status.firstChild === retired) return
       clearInputError()
-      out.replaceChildren(retired)
+      clear(out)
+      status.replaceChildren(retired)
     })
   }
 
   const run = (): void => {
     clearInputError()
+    clear(status)
     clear(out)
     const x = readSmallInt(xInput)
     const y = readSmallInt(yInput)
@@ -48,7 +51,7 @@ export function renderAdditionPanel(mount: HTMLElement): void {
       const name = x === null ? 'Secret x' : 'Secret y'
       const error = chip('warn', '⚠', `${name} must be a whole number of at most 9 digits. Nothing was shared.`)
       error.id = 'addition-input-error'
-      out.append(error)
+      status.append(error)
       input.setAttribute('aria-invalid', 'true')
       input.setAttribute('aria-describedby', error.id)
       input.focus()
@@ -60,7 +63,7 @@ export function renderAdditionPanel(mount: HTMLElement): void {
       xs = shareSecret(x, alphaShares)
       ys = shareSecret(y, alphaShares)
     } catch {
-      out.append(chip('warn', '⚠', 'Sharing did not finish. No sum was reconstructed. Try Share & add again.'))
+      status.append(chip('warn', '⚠', 'Sharing did not finish. No sum was reconstructed. Try Share & add again.'))
       return
     }
     const sum = addShares(xs, ys)
@@ -99,6 +102,9 @@ export function renderAdditionPanel(mount: HTMLElement): void {
 
     const direct = x + y
     const match = opened === direct
+    status.textContent = match
+      ? `Reconstructed sum: ${opened}. Matches direct addition.`
+      : 'The reconstructed sum differs from direct addition. Check the details.'
     out.append(
       h(
         'div',
@@ -177,6 +183,7 @@ export function renderAdditionPanel(mount: HTMLElement): void {
       yInput,
       h('button', { type: 'button', onclick: run }, 'Share & add'),
     ),
+    status,
     out,
   )
 }

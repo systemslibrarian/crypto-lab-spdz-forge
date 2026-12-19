@@ -195,7 +195,8 @@ test('editable panel controls retire results produced for earlier inputs', async
   await page.getByRole('button', { name: 'Share & add' }).click()
   await expect(page.locator('#add-out')).not.toBeEmpty()
   await page.locator('#add-x').fill('13')
-  await expect(page.locator('#add-out')).toHaveText('Addition evidence cleared. Share and add again for the current inputs.')
+  await expect(page.locator('#add-status')).toHaveText('Addition evidence cleared. Share and add again for the current inputs.')
+  await expect(page.locator('#add-out')).toBeEmpty()
 
   await page.getByRole('button', { name: 'Start multiplication' }).click()
   await expect(page.locator('#mul-stage')).toContainText('Step 1')
