@@ -290,8 +290,8 @@ export function renderBeaverPanel(mount: HTMLElement): void {
       stage.append(chip('warn', '⚠', 'Inputs must be whole numbers of at most 9 digits — nothing was run.'))
       return
     }
-    const taken = takeTriples(1)
-    if (!taken) {
+    if (bankStats().available === 0) {
+      const refillStatus = h('span', { class: 'note' })
       stage.append(
         h(
           'p',
@@ -299,17 +299,31 @@ export function renderBeaverPanel(mount: HTMLElement): void {
           chip('warn', '⚠', 'This attempt stopped because the triple bank was empty.'),
           ' Retrying deals a batch only if the bank is still empty. ',
           h('button', { type: 'button', onclick: () => {
-            if (bankStats().available === 0) preprocess()
+            try {
+              if (bankStats().available === 0) preprocess()
+            } catch {
+              refillStatus.textContent = ' The dealer could not refill the bank. Try again.'
+              return
+            }
             start()
             startButton.focus()
           } }, 'Retry using the bank'),
+          refillStatus,
         ),
       )
       return
     }
-    const triple = taken[0] as Triple
-    const xs = shareSecret(x, alphaShares)
-    const ys = shareSecret(y, alphaShares)
+    let xs: AuthShares
+    let ys: AuthShares
+    try {
+      xs = shareSecret(x, alphaShares)
+      ys = shareSecret(y, alphaShares)
+    } catch {
+      stage.append(chip('warn', '⚠', 'Could not share the inputs. No triple was withdrawn. Try starting again.'))
+      return
+    }
+    // Sharing is synchronous and does not touch the bank.
+    const triple = takeTriples(1)![0]!
     const result = beaverMulChecked(xs, ys, triple, alphaShares)
     if (result.kind === 'abort') {
       stage.append(chip('alarm', '✗', 'An honest run aborted — impossible unless the lab has a bug.'))

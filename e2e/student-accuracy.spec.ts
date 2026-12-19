@@ -422,3 +422,50 @@ test('an interrupted preprocessing batch leaves the bank unchanged until retry',
   await expect(bank.getByRole('meter')).toHaveAttribute('aria-valuemax', '16')
   await expect(deal).toBeFocused()
 })
+
+test('the ordinary Beaver walkthrough recovers from sharing and refill interruptions', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 850 })
+  await page.goto('.')
+  const start = page.getByRole('button', { name: 'Start multiplication' })
+  const stage = page.locator('#mul-stage')
+  const bank = page.locator('#panel-pre').getByRole('meter')
+  const interrupt = () => page.evaluate(() => {
+    const random = crypto.getRandomValues
+    crypto.getRandomValues = () => {
+      crypto.getRandomValues = random
+      throw new DOMException('Classroom randomness unavailable', 'OperationError')
+    }
+  })
+
+  await start.press('Enter')
+  for (let step = 0; step < 5; step++) await stage.getByRole('button', { name: 'Next step' }).click()
+  await expect(stage).toContainText('6 × 7 mod p = 42')
+  await expect(bank).toHaveAttribute('aria-valuenow', '7')
+  await interrupt()
+  await start.press('Enter')
+  await expect(stage).toContainText('Could not share the inputs. No triple was withdrawn.')
+  await expect(stage).not.toContainText('MAC check passed')
+  await expect(bank).toHaveAttribute('aria-valuenow', '7')
+  await expect(start).toBeFocused()
+
+  for (let i = 0; i < 7; i++) await start.press('Enter')
+  await expect(bank).toHaveAttribute('aria-valuenow', '0')
+  await start.press('Enter')
+  const retry = stage.getByRole('button', { name: 'Retry using the bank' })
+  await interrupt()
+  await retry.press('Enter')
+  await expect(stage).toContainText('The dealer could not refill the bank.')
+  await expect(bank).toHaveAttribute('aria-valuenow', '0')
+  await expect(retry).toBeFocused()
+  const scan = await new AxeBuilder({ page }).include('#panel-beaver')
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze()
+  expect(scan.violations).toEqual([])
+
+  await retry.press('Enter')
+  await expect(stage).toContainText('Step 1')
+  await expect(bank).toHaveAttribute('aria-valuenow', '7')
+  await expect(start).toBeFocused()
+  for (let step = 0; step < 5; step++) await stage.getByRole('button', { name: 'Next step' }).click()
+  await expect(stage).toContainText('6 × 7 mod p = 42')
+  await expect(stage).toContainText('MAC check passed')
+})

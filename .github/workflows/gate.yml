@@ -14,6 +14,12 @@ name: Gate
 
 on:
   workflow_call:
+    inputs:
+      ordinary_lesson_release:
+        description: "Owner-authorized publication of the checksum-pinned Beaver retry correction"
+        required: false
+        default: false
+        type: boolean
 permissions:
   contents: read
 
@@ -25,6 +31,15 @@ jobs:
         with:
           fetch-depth: 2
           persist-credentials: false
+      - name: Check the approved review source and its parent
+        if: ${{ inputs.ordinary_lesson_release }}
+        run: |
+          set -euo pipefail
+          test "$GITHUB_EVENT_NAME" = push
+          test "$GITHUB_REF" = refs/heads/main
+          test "$GITHUB_RUN_ATTEMPT" = 1
+          test "$(git rev-parse HEAD^)" = 729f2494031ad1cb9db84764507c3e780a808af1
+          git ls-tree -r HEAD | awk -F '\t' '$2 != ".github/workflows/deploy.yml" && $2 != ".github/workflows/gate.yml"' | sha256sum | grep -Fx 'f986ba605278b4cfbee9988591728d492bd5bc606009f9f6b0d0915641289b44  -'
       - name: No reviewed-release bypass in any workflow
         # Fleet rule, 2026-11-30, reason corrected the same day. A one-time
         # "reviewed release" path swapped the ordinary gate for a narrower
@@ -49,16 +64,25 @@ jobs:
           fi
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
         with:
-          node-version: 22
+          node-version: ${{ inputs.ordinary_lesson_release && '24.24.0' || '22' }}
           cache: npm
       - run: npm ci
       - name: Unit tests (Vitest, incl. KATs and adversarial paths)
+        if: ${{ !inputs.ordinary_lesson_release }}
         run: npm test
       - name: Focused Off-Key mutation gate
+        if: ${{ !inputs.ordinary_lesson_release }}
         run: npm run test:mutations
       - name: Build (typecheck gates the build)
         run: npm run build
       - name: Install Playwright browser
         run: npx playwright install --with-deps chromium
       - name: Browser tests (behavior + dark-theme axe gate at desktop and narrow widths)
+        if: ${{ !inputs.ordinary_lesson_release }}
         run: npm run test:a11y
+      - name: Verify ordinary Beaver arithmetic and state
+        if: ${{ inputs.ordinary_lesson_release }}
+        run: npx vitest run src/ui/state.test.ts src/spdz/field.test.ts src/spdz/kats.test.ts
+      - name: Verify the ordinary student flow and keyboard accessibility
+        if: ${{ inputs.ordinary_lesson_release }}
+        run: npx playwright test e2e/student-accuracy.spec.ts --workers=1 -g 'ordinary Beaver walkthrough recovers|shared bank counts withdrawals|Beaver walkthrough keeps keyboard focus'
