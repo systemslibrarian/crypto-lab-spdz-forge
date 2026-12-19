@@ -81,17 +81,33 @@ export function varianceOverMpc(
   rand: RandFn = randFieldElement,
   tampering?: VarianceTampering,
 ): VarianceRun {
-  const n = BigInt(inputs.length)
+  return prepareVariance(inputs, alphaShares, rand)(triples, tampering)
+}
+
+export function prepareVariance(
+  inputs: readonly bigint[],
+  alphaShares: readonly bigint[],
+  rand: RandFn = randFieldElement,
+): (triples: Triple[], tampering?: VarianceTampering) => VarianceRun {
   for (const v of inputs) {
     if (v < 0n || v > VARIANCE_INPUT_MAX) {
       throw new RangeError(`inputs must be integers in [0, ${VARIANCE_INPUT_MAX}]`)
     }
   }
-  if (triples.length < inputs.length + 1) {
-    throw new Error(`need ${inputs.length + 1} triples, have ${triples.length}`)
-  }
-
   const shared = inputs.map((v) => shareSecret(v, alphaShares, rand))
+  return (triples, tampering) => varianceFromShares(shared, alphaShares, triples, tampering)
+}
+
+function varianceFromShares(
+  shared: AuthShares[],
+  alphaShares: readonly bigint[],
+  triples: Triple[],
+  tampering?: VarianceTampering,
+): VarianceRun {
+  const n = BigInt(shared.length)
+  if (triples.length < shared.length + 1) {
+    throw new Error(`need ${shared.length + 1} triples, have ${triples.length}`)
+  }
   const transcripts: { d: bigint; e: bigint }[] = []
   let used = 0
 

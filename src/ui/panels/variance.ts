@@ -7,7 +7,7 @@
  * check, and divide by n² in the clear. No individual input is ever opened.
  */
 
-import { varianceNumeratorDirect, varianceOverMpc } from '../../spdz/protocol'
+import { prepareVariance, varianceNumeratorDirect } from '../../spdz/protocol'
 import { tamperShare } from '../../spdz/sharing'
 import { alphaShares, bankStats, preprocess, takeTriples } from '../state'
 import { chip, clear, fe, h } from '../dom'
@@ -61,8 +61,8 @@ export function renderVariancePanel(mount: HTMLElement): void {
       }
       values.push(BigInt(v))
     }
-    const triples = takeTriples(TRIPLES_NEEDED)
-    if (!triples) {
+    if (bankStats().available < TRIPLES_NEEDED) {
+      const refillStatus = h('span', {})
       out.append(
         h(
           'p',
@@ -70,20 +70,31 @@ export function renderVariancePanel(mount: HTMLElement): void {
           chip('warn', '⚠', 'This attempt stopped because the bank had fewer than four triples.'),
           ' Retrying deals a batch only if there are still too few triples. ',
           h('button', { type: 'button', onclick: () => {
-            if (bankStats().available < TRIPLES_NEEDED) preprocess()
+            try {
+              if (bankStats().available < TRIPLES_NEEDED) preprocess()
+            } catch {
+              refillStatus.textContent = ' Preprocessing could not finish. No new triples were added. Try again.'
+              return
+            }
             run()
             runButton.focus()
           } }, 'Retry using the bank'),
+          refillStatus,
         ),
       )
       return
     }
+    let finish
+    try {
+      finish = prepareVariance(values, alphaShares)
+    } catch {
+      out.append(chip('warn', '⚠', 'Variance could not prepare input shares. No triples were withdrawn and no statistic was opened. Try again.'))
+      return
+    }
+    const triples = takeTriples(TRIPLES_NEEDED)!
     const lying = lieBox.checked
-    const runResult = varianceOverMpc(
-      values,
-      alphaShares,
+    const runResult = finish(
       triples,
-      undefined,
       lying ? { finalOpen: (num) => tamperShare(num, 1, 7n) } : undefined,
     )
 
