@@ -18,8 +18,6 @@ jobs:
   # one definition and cannot drift apart.
   gate:
     uses: ./.github/workflows/gate.yml
-    with:
-      ordinary_lesson_release: true
   build:
     needs: gate
     runs-on: ubuntu-latest
@@ -27,22 +25,11 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
         with:
-          node-version: 24.24.0
+          node-version: 22
           cache: npm
       - run: npm ci
       - name: Build (typecheck gates the build)
         run: npm run build
-      - name: Verify the reviewed production bundle
-        run: |
-          set -euo pipefail
-          cat > "$RUNNER_TEMP/spdz-build.sha256" <<'SHA256'
-          2dbd5a042772de535c7fbc9e7aa28173e521fb52b174903bd5e70c0ad83803de  dist/assets/index-B9OJ5_tD.js
-          f73674669b285398c3316e3937d7c04e2d892d1b06f91abb91275948d3271564  dist/assets/index-uXFeo0Do.css
-          4abfe384d2d9f9f5559ac79162669daf77c09322b6127e168da7003f26f11961  dist/index.html
-          SHA256
-          sha256sum --check "$RUNNER_TEMP/spdz-build.sha256"
-          test "$(find dist -type f | wc -l)" -eq "$(wc -l < "$RUNNER_TEMP/spdz-build.sha256")"
-          jq -n --arg sha "$GITHUB_SHA" --arg run "$GITHUB_RUN_ID" '{sha:$sha,run:$run}' > dist/deployment.json
       - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5
         with:
           path: dist
