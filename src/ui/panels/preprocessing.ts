@@ -11,6 +11,16 @@ import { clear, h } from '../dom'
 
 export function renderPreprocessingPanel(mount: HTMLElement): void {
   const stats = h('div', { class: 'result-region', role: 'status', 'aria-live': 'polite' })
+  const notice = h('p', { id: 'preprocessing-notice', class: 'note', role: 'status' })
+
+  const dealBatch = (): void => {
+    try {
+      preprocess()
+      notice.textContent = ''
+    } catch {
+      notice.textContent = 'Preprocessing could not finish. No new triples were added. Try again.'
+    }
+  }
 
   const refresh = (): void => {
     clear(stats)
@@ -51,8 +61,9 @@ export function renderPreprocessingPanel(mount: HTMLElement): void {
     h(
       'div',
       { class: 'controls' },
-      h('button', { type: 'button', onclick: () => preprocess() }, `Run preprocessing (deal ${BATCH_SIZE} triples)`),
+      h('button', { type: 'button', onclick: dealBatch }, `Run preprocessing (deal ${BATCH_SIZE} triples)`),
     ),
+    notice,
     h(
       'p',
       { class: 'note' },

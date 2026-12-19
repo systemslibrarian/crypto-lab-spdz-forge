@@ -15,7 +15,7 @@ export const alphaShares = dealMacKey()
 const INITIAL_TRIPLES = 8
 export const BATCH_SIZE = 8
 
-let bank: Triple[] = Array.from({ length: INITIAL_TRIPLES }, () => dealTriple(alphaShares))
+const bank: Triple[] = Array.from({ length: INITIAL_TRIPLES }, () => dealTriple(alphaShares))
 let dealtTotal = INITIAL_TRIPLES
 let consumedTotal = 0
 
@@ -37,8 +37,9 @@ export function bankStats(): { available: number; dealt: number; consumed: numbe
 // producer (SHE- or OT-based) behind this same bank interface.
 /** Offline phase: deal a fresh batch into the bank. */
 export function preprocess(count = BATCH_SIZE): void {
-  for (let i = 0; i < count; i++) bank.push(dealTriple(alphaShares))
-  dealtTotal += count
+  const batch = Array.from({ length: count }, () => dealTriple(alphaShares))
+  bank.push(...batch)
+  dealtTotal += batch.length
   notify()
 }
 

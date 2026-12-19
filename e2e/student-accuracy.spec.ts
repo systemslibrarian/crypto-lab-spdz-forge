@@ -340,3 +340,44 @@ test('edited addition and multiplication announce retired evidence and allow a f
     .analyze()
   expect(violations).toEqual([])
 })
+
+test('an interrupted preprocessing batch leaves the bank unchanged until retry', async ({ page }) => {
+  await page.setViewportSize({ width: 380, height: 844 })
+  await page.goto('.')
+  const deal = page.getByRole('button', { name: 'Run preprocessing (deal 8 triples)' })
+  const bank = page.locator('.bank-meter')
+  const notice = page.locator('#preprocessing-notice')
+  await expect(bank).toContainText('Dealt (offline): 8')
+  await expect(bank).toContainText('Withdrawn (online): 0')
+  await expect(bank).toContainText('Available: 8')
+  await page.evaluate(() => {
+    const original = crypto.getRandomValues
+    let draws = 0
+    crypto.getRandomValues = function (array) {
+      // Each triple consumes 14 field samples. Complete one before interrupting.
+      if (++draws === 15) {
+        crypto.getRandomValues = original
+        throw new Error('Simulated dealer interruption')
+      }
+      original.call(this, array)
+      return array
+    }
+  })
+
+  await deal.press('Enter')
+  await expect(notice).toContainText('No new triples were added')
+  await expect(deal).toBeFocused()
+  await expect(bank.getByRole('meter')).toHaveAttribute('aria-valuenow', '8')
+  await expect(bank.getByRole('meter')).toHaveAttribute('aria-valuemax', '8')
+  const audit = await new AxeBuilder({ page }).include('#preprocessing-notice').include('.bank-meter')
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze()
+  expect(audit.violations).toEqual([])
+
+  await deal.press('Enter')
+  await expect(notice).toBeEmpty()
+  await expect(bank).toContainText('Dealt (offline): 16')
+  await expect(bank).toContainText('Available: 16')
+  await expect(bank.getByRole('meter')).toHaveAttribute('aria-valuenow', '16')
+  await expect(bank.getByRole('meter')).toHaveAttribute('aria-valuemax', '16')
+  await expect(deal).toBeFocused()
+})
