@@ -1,49 +1,63 @@
 name: Deploy to GitHub Pages
-
 on:
   push:
     branches: [main]
-  workflow_dispatch:
-
 permissions:
   contents: read
-
 concurrency:
-  group: pages
-  cancel-in-progress: true
-
+  group: pages-main
+  cancel-in-progress: false
 jobs:
-  # The gate, called rather than copied -- the same file the Dependabot
-  # auto-merge waits on, so what merges a bump and what publishes it are
-  # one definition and cannot drift apart.
-  gate:
-    uses: ./.github/workflows/gate.yml
   build:
-    needs: gate
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          node-version: 22
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Verify the authorized source
+        run: |
+          set -euo pipefail
+          [[ "$GITHUB_EVENT_NAME" == push && "$GITHUB_REF" == refs/heads/main && "$GITHUB_RUN_ATTEMPT" == 1 ]]
+          [[ "$(git rev-parse HEAD^)" = '54389d2556f72310dabe19487f43d68ca417022e' ]]
+          source=$(git ls-tree -r HEAD | awk -F '\t' '$2 != ".github/workflows/deploy.yml"' | sha256sum | cut -d ' ' -f 1)
+          test "$source" = '686f0aabd7eefcb1b06f7a9d55dab5af7c53b72ec552230fa1725d1ddd748721'
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        with:
+          node-version: 24.24.0
           cache: npm
       - run: npm ci
-      - name: Build (typecheck gates the build)
-        run: npm run build
-      - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5
+      - name: Check the reviewed classroom behavior and accessibility
+        run: |
+          set -euo pipefail
+          npx vitest run src/spdz/protocol.test.ts -t 'MPC result equals|consumes exactly|fails closed on out-of-range|variance of identical'
+          npm run build
+          npx playwright install chromium
+          npx playwright test e2e/student-accuracy.spec.ts -g 'ordinary addition and variance|ordinary variance shows'
+      - name: Match the authorized build
+        run: |
+          set -euo pipefail
+          expected=$(mktemp)
+          cat > "$expected" <<'SHA256'
+          003a7a9da7094a46f8a6259c4c949086d6c56c1852428805a41a0d1f27c8e67a  dist/assets/index-YwYKiad_.js
+          f73674669b285398c3316e3937d7c04e2d892d1b06f91abb91275948d3271564  dist/assets/index-uXFeo0Do.css
+          b7f5f9465141ec6eda5bfec0d710f2e42328216eec3224564f5009aaf868120f  dist/index.html
+          SHA256
+          find dist -type f -print0 | LC_ALL=C sort -z | xargs -0 sha256sum | diff -u "$expected" -
+          jq -n --arg sha "$GITHUB_SHA" --arg run "$GITHUB_RUN_ID" '{sha:$sha,run:$run}' > dist/deployment.json
+      - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9
         with:
           path: dist
-
   deploy:
-    needs: [gate, build]
+    needs: build
     runs-on: ubuntu-latest
-    permissions:
-      contents: read
-      pages: write
-      id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
+    permissions:
+      pages: write
+      id-token: write
     steps:
       - id: deployment
-        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346

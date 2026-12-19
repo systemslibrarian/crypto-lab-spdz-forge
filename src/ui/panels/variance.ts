@@ -30,20 +30,33 @@ export function renderVariancePanel(mount: HTMLElement): void {
   const lieBox = h('input', { id: 'var-lie', type: 'checkbox' })
   const out = h('div', { id: 'var-out', class: 'result-region', role: 'status', 'aria-live': 'polite' })
   const retired = h('p', { class: 'note' }, 'Variance evidence cleared. Compute again for the current settings.')
+  const clearCountError = (): void => {
+    for (const input of inputs) {
+      input.removeAttribute('aria-invalid')
+      input.removeAttribute('aria-describedby')
+    }
+  }
   for (const input of [...inputs, lieBox]) {
     input.addEventListener('input', () => {
       if (!out.firstChild || out.firstChild === retired) return
+      clearCountError()
       out.replaceChildren(retired)
     })
   }
 
   const run = (): void => {
+    clearCountError()
     clear(out)
     const values: bigint[] = []
-    for (const inp of inputs) {
+    for (const [i, inp] of inputs.entries()) {
       const v = inp.value.trim()
       if (!/^\d{1,6}$/.test(v)) {
-        out.append(chip('warn', '⚠', 'Each count must be a whole number of at most 6 digits (so the integer result cannot wrap mod p).'))
+        const error = chip('warn', '⚠', `${HOSPITALS[i]} count must be a whole number of at most 6 digits.`)
+        error.id = 'var-count-error'
+        out.append(error)
+        inp.setAttribute('aria-invalid', 'true')
+        inp.setAttribute('aria-describedby', error.id)
+        inp.focus()
         return
       }
       values.push(BigInt(v))
