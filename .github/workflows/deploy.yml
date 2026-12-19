@@ -20,7 +20,7 @@ jobs:
         run: |
           set -euo pipefail
           [[ "$GITHUB_EVENT_NAME" == push && "$GITHUB_REF" == refs/heads/main && "$GITHUB_RUN_ATTEMPT" == 1 ]]
-          [[ "$(git rev-parse HEAD^)" = '54389d2556f72310dabe19487f43d68ca417022e' ]]
+          [[ "$(git rev-parse HEAD^)" = '890a21a217247a96d11226110cd8a98e3b463f8a' ]]
           source=$(git ls-tree -r HEAD | awk -F '\t' '$2 != ".github/workflows/deploy.yml"' | sha256sum | cut -d ' ' -f 1)
           test "$source" = '686f0aabd7eefcb1b06f7a9d55dab5af7c53b72ec552230fa1725d1ddd748721'
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
@@ -32,6 +32,8 @@ jobs:
         run: |
           set -euo pipefail
           npx vitest run src/spdz/protocol.test.ts -t 'MPC result equals|consumes exactly|fails closed on out-of-range|variance of identical'
+          git show 890a21a217247a96d11226110cd8a98e3b463f8a^:.github/workflows/deploy.yml > .github/workflows/deploy.yml
+          test "$(git hash-object .github/workflows/deploy.yml)" = "92f76180fd00b0f51137361fee0cb7733c1b4f3e"
           npm run build
           npx playwright install chromium
           npx playwright test e2e/student-accuracy.spec.ts -g 'ordinary addition and variance|ordinary variance shows'
