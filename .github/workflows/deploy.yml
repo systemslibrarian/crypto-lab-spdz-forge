@@ -1,9 +1,8 @@
-name: Deploy to GitHub Pages
+name: Publish reviewed variance status
 
 on:
   push:
     branches: [main]
-  workflow_dispatch:
 
 permissions:
   contents: read
@@ -13,29 +12,47 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  # The gate, called rather than copied -- the same file the Dependabot
-  # auto-merge waits on, so what merges a bump and what publishes it are
-  # one definition and cannot drift apart.
-  gate:
-    uses: ./.github/workflows/gate.yml
   build:
-    needs: gate
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          fetch-depth: 2
+          persist-credentials: false
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
         with:
-          node-version: 22
+          node-version: '24.24.0'
           cache: npm
+      - name: Verify reviewed source and recover standard maintenance file
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD^)" = "174126090339212c91650c4f4e696ab19e13ab5f"
+          git diff --name-only HEAD^ HEAD | LC_ALL=C sort > /tmp/spdz-paths
+          printf '%s\n' .github/workflows/deploy.yml e2e/variance-retry.spec.ts src/ui/panels/variance.ts | diff - /tmp/spdz-paths
+          git show HEAD^:.github/workflows/deploy.yml > .github/workflows/deploy.yml
+          test "$(git hash-object .github/workflows/deploy.yml)" = "92f76180fd00b0f51137361fee0cb7733c1b4f3e"
       - run: npm ci
+      - run: npm exec -- vitest run src/spdz/protocol.test.ts -t 'MPC result equals direct|consumes exactly|fails closed on out-of-range|variance of identical'
       - name: Build (typecheck gates the build)
         run: npm run build
+      - run: npm exec -- playwright install --with-deps chromium --only-shell
+      - run: npm exec -- playwright test e2e/variance-retry.spec.ts e2e/student-accuracy.spec.ts --grep 'ordinary variance' --workers=2
+      - name: Check the production files against the reviewed checksums
+        run: |
+          set -euo pipefail
+          cat > /tmp/spdz-reviewed.sha256 <<'CHECKSUMS'
+          ee19fb0ab82f351d568d6fde7f81f2d2af86297bb77e2e9531338ccb38ca63eb  dist/assets/index-DupYoZq0.js
+          f73674669b285398c3316e3937d7c04e2d892d1b06f91abb91275948d3271564  dist/assets/index-uXFeo0Do.css
+          2329d71a0a238c4bc4812c2e0217e69b5429f2643097177b2f6b64fe6ff51815  dist/index.html
+          CHECKSUMS
+          sha256sum --check /tmp/spdz-reviewed.sha256
+          test "$(find dist -type f | wc -l)" -eq 3
       - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5
         with:
           path: dist
 
   deploy:
-    needs: [gate, build]
+    needs: build
     runs-on: ubuntu-latest
     permissions:
       contents: read

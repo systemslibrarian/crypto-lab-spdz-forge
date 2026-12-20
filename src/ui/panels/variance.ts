@@ -28,7 +28,8 @@ export function renderVariancePanel(mount: HTMLElement): void {
     h('input', { id: 'var-2', type: 'text', inputmode: 'numeric', value: '160' }),
   ]
   const lieBox = h('input', { id: 'var-lie', type: 'checkbox' })
-  const out = h('div', { id: 'var-out', class: 'result-region', role: 'status', 'aria-live': 'polite' })
+  const status = h('div', { id: 'var-status', role: 'status' })
+  const out = h('div', { id: 'var-details' })
   const retired = h('p', { class: 'note' }, 'Variance evidence cleared. Compute again for the current settings.')
   const clearCountError = (): void => {
     for (const input of inputs) {
@@ -38,14 +39,16 @@ export function renderVariancePanel(mount: HTMLElement): void {
   }
   for (const input of [...inputs, lieBox]) {
     input.addEventListener('input', () => {
-      if (!out.firstChild || out.firstChild === retired) return
+      if ((!out.firstChild && !status.firstChild) || status.firstChild === retired) return
       clearCountError()
-      out.replaceChildren(retired)
+      clear(out)
+      status.replaceChildren(retired)
     })
   }
 
   const run = (): void => {
     clearCountError()
+    clear(status)
     clear(out)
     const values: bigint[] = []
     for (const [i, inp] of inputs.entries()) {
@@ -53,7 +56,7 @@ export function renderVariancePanel(mount: HTMLElement): void {
       if (!/^\d{1,6}$/.test(v)) {
         const error = chip('warn', '⚠', `${HOSPITALS[i]} count must be a whole number of at most 6 digits.`)
         error.id = 'var-count-error'
-        out.append(error)
+        status.append(error)
         inp.setAttribute('aria-invalid', 'true')
         inp.setAttribute('aria-describedby', error.id)
         inp.focus()
@@ -62,24 +65,22 @@ export function renderVariancePanel(mount: HTMLElement): void {
       values.push(BigInt(v))
     }
     if (bankStats().available < TRIPLES_NEEDED) {
-      const refillStatus = h('span', {})
+      status.append(chip('warn', '⚠', 'This attempt stopped because the bank had fewer than four triples.'))
       out.append(
         h(
           'p',
           {},
-          chip('warn', '⚠', 'This attempt stopped because the bank had fewer than four triples.'),
-          ' Retrying deals a batch only if there are still too few triples. ',
+          'Retrying deals a batch only if there are still too few triples. ',
           h('button', { type: 'button', onclick: () => {
             try {
               if (bankStats().available < TRIPLES_NEEDED) preprocess()
             } catch {
-              refillStatus.textContent = ' Preprocessing could not finish. No new triples were added. Try again.'
+              status.textContent = 'Preprocessing could not finish. No new triples were added. Try again.'
               return
             }
             run()
             runButton.focus()
           } }, 'Retry using the bank'),
-          refillStatus,
         ),
       )
       return
@@ -88,7 +89,7 @@ export function renderVariancePanel(mount: HTMLElement): void {
     try {
       finish = prepareVariance(values, alphaShares)
     } catch {
-      out.append(chip('warn', '⚠', 'Variance could not prepare input shares. No triples were withdrawn and no statistic was opened. Try again.'))
+      status.append(chip('warn', '⚠', 'Variance could not prepare input shares. No triples were withdrawn and no statistic was opened. Try again.'))
       return
     }
     const triples = takeTriples(TRIPLES_NEEDED)!
@@ -117,6 +118,7 @@ export function renderVariancePanel(mount: HTMLElement): void {
     )
 
     if (numerator.kind === 'abort') {
+      status.textContent = 'Variance computation aborted. No authenticated statistic was accepted.'
       out.append(
         h('p', { class: 'kv' }, h('span', { class: 'kv-label' }, 'Protocol outcome: '), chip('neutral', '▸', 'ABORT — no authenticated statistic accepted')),
         h('p', { class: 'kv' }, h('span', { class: 'kv-label' }, 'Verdict: '), chip('ok', '✓', 'a MAC inconsistency was detected — abort is the correct behavior')),
@@ -142,6 +144,10 @@ export function renderVariancePanel(mount: HTMLElement): void {
 
     const M = numerator.value
     const directM = varianceNumeratorDirect(values)
+    const match = M === directM
+    status.textContent = match
+      ? `Population variance: ${formatHospitalVariance(M)}. Matches the plaintext comparison.`
+      : 'The computed variance differs from the plaintext comparison. Check the details.'
     out.append(
       h(
         'p',
@@ -159,10 +165,10 @@ export function renderVariancePanel(mount: HTMLElement): void {
         `${M} / 9 ${M % 9n === 0n ? '=' : '≈'} ${formatHospitalVariance(M)}`,
         ' — averaging squared distances from the mean on the plaintext inputs gives ',
         `${formatHospitalVariance(directM)} `,
-        M === directM ? chip('ok', '✓', 'both sides equal') : chip('alarm', '✗', 'mismatch'),
+        match ? chip('ok', '✓', 'both sides equal') : chip('alarm', '✗', 'mismatch'),
       ),
     )
-    if (M === 0n && M === directM) {
+    if (M === 0n && match) {
       out.append(h('p', { class: 'note' }, 'A zero population variance means all three counts are equal. Each hospital can infer the other two counts from its own.'))
     }
   }
@@ -195,6 +201,6 @@ export function renderVariancePanel(mount: HTMLElement): void {
       h('label', { for: 'var-lie' }, "Scenario control: make St. Mary's lie during the final open"),
       runButton,
     ),
-    out,
+    h('div', { id: 'var-out', class: 'result-region' }, status, out),
   )
 }
