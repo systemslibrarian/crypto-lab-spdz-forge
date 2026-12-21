@@ -1231,7 +1231,7 @@ export async function driveAllStates(page: Page, theme: string): Promise<void> {
 
   await page.fill('#var-1', '95');
   await page.getByRole('button', { name: 'Compute variance over MPC' }).click();
-  await expect(page.locator('#panel-var').getByText('Population variance:')).toBeVisible();
+  await expect(page.locator('#panel-var').getByText('Population variance:', { exact: true })).toBeVisible();
   await expect(page.locator('#panel-var .chip-ok').first()).toContainText('MAC check passed');
   expect(await bankCount(page), 'a variance run burns four triples').toBe(9);
   await scanAt('variance released: M opened under a MAC check, no count revealed');
