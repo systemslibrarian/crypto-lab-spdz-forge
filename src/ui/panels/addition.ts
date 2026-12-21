@@ -24,37 +24,44 @@ export function renderAdditionPanel(mount: HTMLElement): void {
   const out = h('div', { id: 'add-out', class: 'result-region' })
 
   const retired = h('p', { class: 'note' }, 'Addition evidence cleared. Share and add again for the current inputs.')
+  const retry = h('p', { class: 'note' }, 'Input changed. Share and add again for the current inputs.')
   const inputs = [xInput, yInput]
-  const clearInputError = (): void => {
-    for (const input of inputs) {
-      input.removeAttribute('aria-invalid')
-      input.removeAttribute('aria-describedby')
-    }
+  const errorId = (input: HTMLInputElement): string => `${input.id}-error`
+  const clearInputError = (input: HTMLInputElement): void => {
+    input.removeAttribute('aria-invalid')
+    input.removeAttribute('aria-describedby')
+    status.querySelector(`#${errorId(input)}`)?.remove()
+  }
+  const showInputError = (input: HTMLInputElement, name: string): void => {
+    const error = chip('warn', '⚠', `${name} must be a whole number of at most 9 digits. Nothing was shared.`)
+    status.append(h('p', { id: errorId(input) }, error))
+    input.setAttribute('aria-invalid', 'true')
+    input.setAttribute('aria-describedby', errorId(input))
   }
   for (const input of inputs) {
     input.addEventListener('input', () => {
-      if ((!out.firstChild && !status.firstChild) || status.firstChild === retired) return
-      clearInputError()
-      clear(out)
-      status.replaceChildren(retired)
+      const hadError = input.hasAttribute('aria-invalid')
+      clearInputError(input)
+      if (out.firstChild) {
+        clear(out)
+        status.replaceChildren(retired)
+      } else if (hadError && !status.firstChild) {
+        status.append(retry)
+      }
     })
   }
 
   const run = (): void => {
-    clearInputError()
+    inputs.forEach(clearInputError)
     clear(status)
     clear(out)
     const x = readSmallInt(xInput)
     const y = readSmallInt(yInput)
     if (x === null || y === null) {
-      const input = x === null ? xInput : yInput
-      const name = x === null ? 'Secret x' : 'Secret y'
-      const error = chip('warn', '⚠', `${name} must be a whole number of at most 9 digits. Nothing was shared.`)
-      error.id = 'addition-input-error'
-      status.append(error)
-      input.setAttribute('aria-invalid', 'true')
-      input.setAttribute('aria-describedby', error.id)
-      input.focus()
+      if (x === null) showInputError(xInput, 'Secret x')
+      if (y === null) showInputError(yInput, 'Secret y')
+      const firstInvalid = x === null ? xInput : yInput
+      firstInvalid.focus()
       return
     }
     let xs: AuthShares
