@@ -51,7 +51,8 @@ export function renderBeaverPanel(mount: HTMLElement): void {
   const xInput = h('input', { id: 'mul-x', type: 'text', inputmode: 'numeric', value: '6' })
   const yInput = h('input', { id: 'mul-y', type: 'text', inputmode: 'numeric', value: '7' })
   const bankChip = h('span', { class: 'bank-chip' })
-  const stage = h('div', { id: 'mul-stage', class: 'result-region', role: 'status', 'aria-live': 'polite' })
+  const status = h('p', { id: 'mul-status', class: 'visually-hidden', role: 'status', 'aria-label': 'Multiplication progress' })
+  const stage = h('div', { id: 'mul-stage', class: 'result-region' })
   const breakout = h('div', { id: 'mul-breakout' })
   let run: Run | null = null
 
@@ -61,6 +62,7 @@ export function renderBeaverPanel(mount: HTMLElement): void {
     clear(breakout)
     if (!stage.firstChild || stage.firstChild === retired) return
     stage.replaceChildren(retired)
+    status.textContent = retired.textContent
   }
   for (const input of [xInput, yInput]) input.addEventListener('input', retireRun)
 
@@ -99,6 +101,7 @@ export function renderBeaverPanel(mount: HTMLElement): void {
     if (!run) return
     const r = run
     const title = STEP_TITLES[r.step] as string
+    let announcement = title
     const cards: HTMLElement[] = []
     const wire: (Node | string)[] = []
     const notes: HTMLElement[] = []
@@ -191,6 +194,10 @@ export function renderBeaverPanel(mount: HTMLElement): void {
         const opened = openValue(r.z)
         const direct = mul(r.x, r.y)
         const check = macCheck(opened, r.z, alphaShares)
+        announcement = check.ok && opened === direct
+          ? `${title}. Product ${opened}. MAC check passed.`
+          : `${title}. Opened value ${opened}. MAC check ${check.ok ? 'passed' : 'failed'}.`
+        if (opened !== direct) announcement += ' The product differs from the direct calculation.'
         notes.push(
           h(
             'p',
@@ -265,6 +272,7 @@ export function renderBeaverPanel(mount: HTMLElement): void {
         h('button', { type: 'button', class: 'step-next', onclick: () => moveStep(1), disabled: r.step === 5 }, 'Next step →'),
       ),
     )
+    status.textContent = announcement
     if (r.step === 5) renderBreakout()
     else clear(breakout)
   }
@@ -286,23 +294,30 @@ export function renderBeaverPanel(mount: HTMLElement): void {
     const x = readSmallInt(xInput)
     const y = readSmallInt(yInput)
     clear(stage)
+    clear(status)
     if (x === null || y === null) {
-      stage.append(chip('warn', '⚠', 'Inputs must be whole numbers of at most 9 digits — nothing was run.'))
+      const message = 'Inputs must be whole numbers of at most 9 digits — nothing was run.'
+      stage.append(chip('warn', '⚠', message))
+      status.textContent = message
       return
     }
     if (bankStats().available === 0) {
+      const message = 'This attempt stopped because the triple bank was empty.'
       const refillStatus = h('span', { class: 'note' })
+      status.textContent = message + ' Retry using the bank.'
       stage.append(
         h(
           'p',
           {},
-          chip('warn', '⚠', 'This attempt stopped because the triple bank was empty.'),
+          chip('warn', '⚠', message),
           ' Retrying deals a batch only if the bank is still empty. ',
           h('button', { type: 'button', onclick: () => {
             try {
               if (bankStats().available === 0) preprocess()
             } catch {
-              refillStatus.textContent = ' The dealer could not refill the bank. Try again.'
+              const message = 'The dealer could not refill the bank. Try again.'
+              refillStatus.textContent = ` ${message}`
+              status.textContent = message
               return
             }
             start()
@@ -319,14 +334,18 @@ export function renderBeaverPanel(mount: HTMLElement): void {
       xs = shareSecret(x, alphaShares)
       ys = shareSecret(y, alphaShares)
     } catch {
-      stage.append(chip('warn', '⚠', 'Could not share the inputs. No triple was withdrawn. Try starting again.'))
+      const message = 'Could not share the inputs. No triple was withdrawn. Try starting again.'
+      stage.append(chip('warn', '⚠', message))
+      status.textContent = message
       return
     }
     // Sharing is synchronous and does not touch the bank.
     const triple = takeTriples(1)![0]!
     const result = beaverMulChecked(xs, ys, triple, alphaShares)
     if (result.kind === 'abort') {
-      stage.append(chip('alarm', '✗', 'An honest run aborted — impossible unless the lab has a bug.'))
+      const message = 'An honest run aborted — impossible unless the lab has a bug.'
+      stage.append(chip('alarm', '✗', message))
+      status.textContent = message
       return
     }
     run = {
@@ -581,6 +600,7 @@ export function renderBeaverPanel(mount: HTMLElement): void {
       startButton,
       bankChip,
     ),
+    status,
     stage,
     breakout,
   )

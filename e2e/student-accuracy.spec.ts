@@ -366,7 +366,7 @@ test('edited addition and multiplication announce retired evidence and allow a f
   await expect(addDetails.getByRole('columnheader', { name: 'share of x = 13' })).toBeVisible()
 
   const start = page.getByRole('button', { name: 'Start multiplication' })
-  const mulStatus = page.locator('#mul-stage[role="status"]')
+  const mulStatus = page.getByRole('status', { name: 'Multiplication progress' })
   const secondFactor = page.locator('#mul-y')
   await start.click()
   await expect(mulStatus).toContainText('Step 1')
@@ -375,9 +375,10 @@ test('edited addition and multiplication announce retired evidence and allow a f
   await expect(mulStatus).toHaveText('Multiplication evidence cleared. Start again for the current inputs.')
   await expect(page.locator('#mul-breakout')).toBeEmpty()
   await start.press('Enter')
-  const next = mulStatus.getByRole('button', { name: 'Next step' })
+  const next = page.locator('#mul-stage').getByRole('button', { name: 'Next step' })
   for (let step = 0; step < 5; step++) await next.press('Enter')
-  await expect(mulStatus).toContainText('6 × 8 mod p = 48')
+  await expect(mulStatus).toContainText('Product 48. MAC check passed.')
+  await expect(page.locator('#mul-stage')).toContainText('6 × 8 mod p = 48')
 
   const { violations } = await new AxeBuilder({ page })
     .include('#add-status')
