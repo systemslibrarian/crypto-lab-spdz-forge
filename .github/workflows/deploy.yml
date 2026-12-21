@@ -1,8 +1,9 @@
-name: Publish reviewed Beaver walkthrough status
+name: Deploy to GitHub Pages
 
 on:
   push:
     branches: [main]
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -12,104 +13,29 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  # The gate, called rather than copied -- the same file the Dependabot
+  # auto-merge waits on, so what merges a bump and what publishes it are
+  # one definition and cannot drift apart.
+  gate:
+    uses: ./.github/workflows/gate.yml
   build:
+    needs: gate
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-        with:
-          fetch-depth: 2
-          persist-credentials: false
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
         with:
-          node-version: '24.24.0'
+          node-version: 22
           cache: npm
-      - name: Verify reviewed source and recover standard maintenance file
-        run: |
-          set -euo pipefail
-          test "$(git rev-parse HEAD^)" = "ba6e2a7877b0a4306b4ba2edc9e3e84231838fe3"
-          git diff --name-only HEAD^ HEAD | LC_ALL=C sort > /tmp/spdz-paths
-          printf '%s\n' .github/workflows/deploy.yml e2e/beaver-ordinary.spec.ts e2e/student-accuracy.spec.ts src/style.css src/ui/panels/beaver.ts | diff - /tmp/spdz-paths
-          test "$(git rev-parse HEAD:e2e/beaver-ordinary.spec.ts)" = "70085c45aa564e7dad868cef373660c267a0a41c"
-          test "$(git rev-parse HEAD:e2e/student-accuracy.spec.ts)" = "8ee8f15106c47ee9f479fa25ee9c00e8f9302ce9"
-          test "$(git rev-parse HEAD:src/style.css)" = "282680542aed0e79a1e30a32cf33300006223400"
-          test "$(git rev-parse HEAD:src/ui/panels/beaver.ts)" = "4dda639f26ad96b6a076cd87924d403df6f3f47d"
-          git show HEAD^:.github/workflows/deploy.yml > .github/workflows/deploy.yml
-          test "$(git hash-object .github/workflows/deploy.yml)" = "92f76180fd00b0f51137361fee0cb7733c1b4f3e"
       - run: npm ci
-      - run: npm exec -- vitest run src/spdz/beaver.test.ts --testNamePattern 'multiplies correctly for typical and boundary operands|randomized rounds|honest checked multiplication reports'
       - name: Build (typecheck gates the build)
         run: npm run build
-      - run: npm exec -- playwright install --with-deps chromium --only-shell
-      - name: Replay the ordinary multiplication on the reviewed production build
-        run: |
-          set -euo pipefail
-          cat > /tmp/isolate-spdz.py <<'PYTHON'
-          import re
-          import shutil
-          import sys
-          from pathlib import Path
-
-          dist = Path(sys.argv[1])
-          target = Path(sys.argv[2]) / "crypto-lab-spdz-forge"
-          shutil.copytree(dist, target, dirs_exist_ok=True)
-          entry, = (target / "assets").glob("index-*.js")
-          source = entry.read_text()
-          mounts = re.search(
-              r"(?P<mount>[$\w]+)\(`panel-add`,[$\w]+\),"
-              r"(?P=mount)\(`panel-beaver`,(?P<render>[$\w]+)\),"
-              r"(?P=mount)\(`panel-mac`,[$\w]+\),"
-              r"(?P=mount)\(`panel-offkey`,[$\w]+\),"
-              r"(?P=mount)\(`panel-delayed`,[$\w]+\),"
-              r"(?P=mount)\(`panel-rush`,[$\w]+\),"
-              r"(?P=mount)\(`panel-pre`,[$\w]+\),"
-              r"(?P=mount)\(`panel-var`,[$\w]+\);\s*\Z",
-              source,
-          )
-          assert mounts, "Unrecognized entry points: the isolated replay must not run."
-          entry.write_text(source[:mounts.start()] + f"{mounts['mount']}(`panel-beaver`,{mounts['render']});")
-          PYTHON
-          python3 /tmp/isolate-spdz.py dist ../spdz-audit-site
-          cat > playwright.production-audit.config.ts <<'CONFIG'
-          import config from './playwright.config'
-
-          const port = 4319
-          const baseURL = `http://127.0.0.1:${port}/crypto-lab-spdz-forge/`
-          export default {
-            ...config,
-            use: {
-              ...config.use,
-              baseURL,
-              ...(process.env.SPDZ_LOCAL_CHROMIUM
-                ? { launchOptions: { executablePath: process.env.SPDZ_LOCAL_CHROMIUM, args: ['--no-sandbox'] } }
-                : {}),
-            },
-            webServer: {
-              command: `python3 -m http.server ${port} --bind 127.0.0.1 --directory ../spdz-audit-site`,
-              url: baseURL,
-              reuseExistingServer: false,
-            },
-          }
-          CONFIG
-          npm exec -- playwright test --config playwright.production-audit.config.ts e2e/beaver-ordinary.spec.ts --workers=1
-      - name: Check the production files against the reviewed checksums
-        run: |
-          set -euo pipefail
-          cat > /tmp/spdz-reviewed.sha256 <<'CHECKSUMS'
-          be47ec3973e939311557d6dc3015fb0e4f57a9205c8057aeb606664e2e1c3838  dist/assets/index-COffsfso.css
-          6ee9b439e36fe2aca5672685d9fc8b3e05070be8320208fbbadf15e49dab2770  dist/assets/index-DbHqILgs.js
-          b937765c1ef506dd50d82638d2b2f0726c6c3db53ff2f7cc1018a3a9d1d36bb5  dist/index.html
-          CHECKSUMS
-          sha256sum --check /tmp/spdz-reviewed.sha256
-          test "$(find dist -type f | wc -l)" -eq 3
-      - name: Record the verified source revision
-        run: |
-          printf '{"sha":"%s","run":"%s"}\n' "$GITHUB_SHA" "$GITHUB_RUN_ID" > dist/deployment.json
       - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5
         with:
           path: dist
 
   deploy:
-    needs: build
+    needs: [gate, build]
     runs-on: ubuntu-latest
     permissions:
       contents: read
