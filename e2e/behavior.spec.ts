@@ -131,7 +131,7 @@ test('empty bank fails closed and preprocessing unblocks it', async ({ page }) =
   await page.getByRole('button', { name: 'Start multiplication' }).click()
   await expect(page.locator('#panel-beaver .chip-warn').filter({ hasText: 'This attempt stopped because the triple bank was empty.' })).toBeVisible()
   await page.getByRole('button', { name: 'Retry using the bank' }).press('Enter')
-  await expect(page.getByText('Step 1 · Share the secrets')).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Step 1 · Share the secrets', exact: true })).toBeVisible()
   await expect(page.getByRole('button', { name: 'Start multiplication' })).toBeFocused()
 })
 
