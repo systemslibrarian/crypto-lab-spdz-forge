@@ -57,14 +57,22 @@ export function renderBeaverPanel(mount: HTMLElement): void {
   let run: Run | null = null
 
   const retired = h('p', { class: 'note' }, 'Multiplication evidence cleared. Start again for the current inputs.')
+  const inputs = [xInput, yInput]
+  const clearInputErrors = (): void => {
+    for (const input of inputs) {
+      input.removeAttribute('aria-invalid')
+      input.removeAttribute('aria-describedby')
+    }
+  }
   const retireRun = (): void => {
+    clearInputErrors()
     run = null
     clear(breakout)
     if (!stage.firstChild || stage.firstChild === retired) return
     stage.replaceChildren(retired)
     status.textContent = retired.textContent
   }
-  for (const input of [xInput, yInput]) input.addEventListener('input', retireRun)
+  for (const input of inputs) input.addEventListener('input', retireRun)
 
   const refreshBank = (): void => {
     const { available } = bankStats()
@@ -295,10 +303,21 @@ export function renderBeaverPanel(mount: HTMLElement): void {
     const y = readSmallInt(yInput)
     clear(stage)
     clear(status)
+    clearInputErrors()
     if (x === null || y === null) {
-      const message = 'Inputs must be whole numbers of at most 9 digits — nothing was run.'
-      stage.append(chip('warn', '⚠', message))
+      const invalid = inputs.filter((input) => input === xInput ? x === null : y === null)
+      const names = invalid.length === 2 ? 'Secret x and secret y must each be'
+        : invalid[0] === xInput ? 'Secret x must be' : 'Secret y must be'
+      const message = `${names} a whole number from 0 to 999,999,999 — nothing was run.`
+      const error = chip('warn', '⚠', message)
+      error.id = 'multiplication-input-error'
+      stage.append(error)
       status.textContent = message
+      for (const input of invalid) {
+        input.setAttribute('aria-invalid', 'true')
+        input.setAttribute('aria-describedby', error.id)
+      }
+      invalid[0]?.focus()
       return
     }
     if (bankStats().available === 0) {
