@@ -1054,7 +1054,7 @@ export async function driveAllStates(page: Page, theme: string): Promise<void> {
   await next.click();
   await expect(page.locator('.step-title')).toHaveText(/^Step 6 · Open z/);
   await expect(page.getByRole('button', { name: 'Next step →' })).toBeDisabled();
-  await expect(page.locator('#panel-beaver').getByText('MAC check passed')).toBeVisible();
+  await expect(page.locator('#panel-beaver').getByText('✓ MAC check passed', { exact: true })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Reuse the spent triple' })).toBeVisible();
   await scanAt('Beaver step 6 of 6: z opened and MAC-checked, Next disabled');
 
