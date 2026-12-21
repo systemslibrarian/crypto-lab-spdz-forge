@@ -11,6 +11,9 @@ test('ordinary addition keeps each invalid operand identified until that field i
   const out = addition.locator('#add-out')
   const status = addition.getByRole('status')
 
+  await expect(addition).toContainText('Share & add shows both operations in one click and displays the opened sum.')
+  await expect(out).toBeEmpty()
+
   await x.fill('9')
   await y.fill('3e2')
   await share.press('Enter')
