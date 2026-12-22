@@ -58,21 +58,44 @@ export function renderBeaverPanel(mount: HTMLElement): void {
 
   const retired = h('p', { class: 'note' }, 'Multiplication evidence cleared. Start again for the current inputs.')
   const inputs = [xInput, yInput]
-  const clearInputErrors = (): void => {
+  let invalidInputs: HTMLInputElement[] = []
+  const showInputErrors = (invalid: HTMLInputElement[]): void => {
+    invalidInputs = invalid
     for (const input of inputs) {
       input.removeAttribute('aria-invalid')
       input.removeAttribute('aria-describedby')
     }
+    if (invalid.length === 0) {
+      stage.replaceChildren(retired)
+      status.textContent = retired.textContent
+      return
+    }
+    const names = invalid.length === 2 ? 'Secret x and secret y must each be'
+      : invalid[0] === xInput ? 'Secret x must be' : 'Secret y must be'
+    const message = `${names} a whole number from 0 to 999,999,999 — nothing was run.`
+    const error = chip('warn', '⚠', message)
+    error.id = 'multiplication-input-error'
+    stage.replaceChildren(error)
+    status.textContent = message
+    for (const input of invalid) {
+      input.setAttribute('aria-invalid', 'true')
+      input.setAttribute('aria-describedby', error.id)
+    }
   }
-  const retireRun = (): void => {
-    clearInputErrors()
+  const retireRun = (edited: HTMLInputElement): void => {
+    if (invalidInputs.length) {
+      if (invalidInputs.includes(edited) && readSmallInt(edited) !== null) {
+        showInputErrors(invalidInputs.filter((input) => input !== edited))
+      }
+      return
+    }
     run = null
     clear(breakout)
     if (!stage.firstChild || stage.firstChild === retired) return
     stage.replaceChildren(retired)
     status.textContent = retired.textContent
   }
-  for (const input of inputs) input.addEventListener('input', retireRun)
+  for (const input of inputs) input.addEventListener('input', () => retireRun(input))
 
   const refreshBank = (): void => {
     const { available } = bankStats()
@@ -303,22 +326,16 @@ export function renderBeaverPanel(mount: HTMLElement): void {
     const y = readSmallInt(yInput)
     clear(stage)
     clear(status)
-    clearInputErrors()
     if (x === null || y === null) {
       const invalid = inputs.filter((input) => input === xInput ? x === null : y === null)
-      const names = invalid.length === 2 ? 'Secret x and secret y must each be'
-        : invalid[0] === xInput ? 'Secret x must be' : 'Secret y must be'
-      const message = `${names} a whole number from 0 to 999,999,999 — nothing was run.`
-      const error = chip('warn', '⚠', message)
-      error.id = 'multiplication-input-error'
-      stage.append(error)
-      status.textContent = message
-      for (const input of invalid) {
-        input.setAttribute('aria-invalid', 'true')
-        input.setAttribute('aria-describedby', error.id)
-      }
+      showInputErrors(invalid)
       invalid[0]?.focus()
       return
+    }
+    if (invalidInputs.length) {
+      showInputErrors([])
+      clear(stage)
+      clear(status)
     }
     if (bankStats().available === 0) {
       const message = 'This attempt stopped because the triple bank was empty.'

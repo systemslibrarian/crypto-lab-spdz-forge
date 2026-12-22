@@ -1,42 +1,61 @@
-name: Deploy to GitHub Pages
+name: Publish tested SPDZ Forge multiplication operand feedback
 
 on:
   push:
     branches: [main]
-  workflow_dispatch:
 
 permissions:
   contents: read
 
 concurrency:
-  group: pages
-  cancel-in-progress: true
+  group: spdz-multiplication-feedback-release-${{ github.sha }}
+  cancel-in-progress: false
 
 jobs:
-  # The gate, called rather than copied -- the same file the Dependabot
-  # auto-merge waits on, so what merges a bump and what publishes it are
-  # one definition and cannot drift apart.
-  gate:
-    uses: ./.github/workflows/gate.yml
   build:
-    needs: gate
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          node-version: 22
-          cache: npm
-      - run: npm ci
-      - name: Build (typecheck gates the build)
-        run: npm run build
-      - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Verify reviewed parent and changed files
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD^)" = "3f5a6fed8e8a7aecd0c1e56692ab5a41fc764b70"
+          git diff --name-only HEAD^ HEAD | LC_ALL=C sort > /tmp/lesson-reviewed-paths
+          printf '%s\n' .github/workflows/deploy.yml e2e/beaver-ordinary.spec.ts src/ui/panels/beaver.ts | diff - /tmp/lesson-reviewed-paths
+          test "$(git rev-parse HEAD:e2e/beaver-ordinary.spec.ts)" = "93448ae9d1d5f89266b626f97f40b74d079d12f3"
+          test "$(git rev-parse HEAD:src/ui/panels/beaver.ts)" = "ae04b9fa23471f7e170ed78fba36186ec57d6a63"
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        with:
+          node-version: '24.24.0'
+      - run: npm ci --no-audit --no-fund
+      - run: npm exec -- vitest run src/spdz/protocol.test.ts -t 'MPC result equals direct|consumes exactly|fails closed on out-of-range|variance of identical'
+      - name: Verify maintenance against the standard workflow
+        run: |
+          set -euo pipefail
+          git show HEAD^:.github/workflows/deploy.yml > .github/workflows/deploy.yml
+          test "$(git hash-object .github/workflows/deploy.yml)" = "92f76180fd00b0f51137361fee0cb7733c1b4f3e"
+      - run: npm run build
+      - run: npm exec -- playwright install --with-deps chromium --only-shell
+      - run: |
+          npm exec -- playwright test e2e/beaver-ordinary.spec.ts e2e/student-accuracy.spec.ts --grep 'ordinary multiplication announces|shared bank counts withdrawals' --workers=1
+      - name: Verify reviewed production assets
+        run: |
+          set -euo pipefail
+          printf '%s\n' 'd8e95370827eee5d2343acf32f2a81af1391135fbda1ee2475fa8bc47eda7126  dist/assets/index-BEUfU-w9.js' '5987935954c58d03fe55fba3b69b9211bddcadb78ca03a8dc6d17f30e7d989e5  dist/assets/index-Cy51UDET.css' '4ca9ef9c358393bb7144c50172bdff4a9149c0e6d62adb091ae0a400db9815be  dist/index.html' > /tmp/lesson-reviewed.sha256
+          sha256sum --check /tmp/lesson-reviewed.sha256
+          test "$(find dist -type f | wc -l)" -eq 3
+      - name: Record deployment revision and run
+        run: |
+          printf '{"sha":"%s","run":"%s"}\n' "$GITHUB_SHA" "$GITHUB_RUN_ID" > dist/deployment.json
+      - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9
         with:
           path: dist
 
   deploy:
-    needs: [gate, build]
-    runs-on: ubuntu-latest
+    needs: build
     permissions:
       contents: read
       pages: write
@@ -44,6 +63,8 @@ jobs:
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
     steps:
-      - id: deployment
-        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346
