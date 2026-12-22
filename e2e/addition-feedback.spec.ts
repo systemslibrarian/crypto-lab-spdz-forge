@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test'
 import AxeBuilder from '@axe-core/playwright'
 
-test('ordinary addition keeps each invalid operand identified until that field is edited', async ({ page }) => {
+test('ordinary addition keeps each invalid operand identified until that field is valid', async ({ page }) => {
   await page.setViewportSize({ width: 380, height: 844 })
   await page.goto('.')
   const addition = page.getByRole('region', { name: 'Addition is free' })
@@ -29,6 +29,11 @@ test('ordinary addition keeps each invalid operand identified until that field i
   await expect(x).toBeFocused()
   await expect(x).toHaveAccessibleDescription(/Secret x must be a whole number/)
   await expect(y).toHaveAccessibleDescription(/Secret y must be a whole number/)
+  await y.fill('-1')
+  await expect(y).toHaveAttribute('aria-invalid', 'true')
+  await expect(y).toHaveAccessibleDescription(/Secret y must be a whole number/)
+  await expect(x).toHaveAccessibleDescription(/Secret x must be a whole number/)
+  await expect(out).toBeEmpty()
   await y.fill('999999999')
   await expect(y).not.toHaveAttribute('aria-invalid')
   await expect(x).toHaveAccessibleDescription(/Secret x must be a whole number/)
@@ -40,7 +45,7 @@ test('ordinary addition keeps each invalid operand identified until that field i
 
   await x.fill('999999999')
   await expect(x).not.toHaveAttribute('aria-invalid')
-  await expect(x).toHaveAccessibleDescription('')
+  await expect(x).toHaveAccessibleDescription('Enter 1–9 decimal digits per operand. Zero and leading zeros are accepted.')
   await share.press('Enter')
   await expect(out).toContainText('999999999 + 999999999 = 1999999998')
 

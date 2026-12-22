@@ -42,6 +42,7 @@ export function renderAdditionPanel(mount: HTMLElement): void {
   for (const input of inputs) {
     input.addEventListener('input', () => {
       const hadError = input.hasAttribute('aria-invalid')
+      if (hadError && readSmallInt(input) === null) return
       clearInputError(input)
       if (out.firstChild) {
         clear(out)
