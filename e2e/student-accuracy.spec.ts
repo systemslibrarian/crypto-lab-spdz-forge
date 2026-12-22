@@ -157,7 +157,7 @@ test('ordinary variance shows a fraction and marks the rounded decimal', async (
   await county.fill('1000000')
   await expect(result).toHaveText('Variance evidence cleared. Compute again for the current settings.')
   await run.click()
-  await expect(result).toContainText('County count must be a whole number of at most 6 digits')
+  await expect(result).toContainText('County count must be a whole number entered as 1–6 decimal digits.')
   await expect(county).toBeFocused()
   await expect(county).toHaveAttribute('aria-invalid', 'true')
   await expect(county).toHaveAccessibleDescription(/County count must be a whole number/)
@@ -169,8 +169,8 @@ test('ordinary variance shows a fraction and marks the rounded decimal', async (
   expect(violations).toEqual([])
   await county.fill('1')
   await expect(county).not.toHaveAttribute('aria-invalid', 'true')
-  await expect(county).not.toHaveAttribute('aria-describedby')
-  await expect(result).toHaveText('Variance evidence cleared. Compute again for the current settings.')
+  await expect(county).toHaveAccessibleDescription('Enter 1–6 decimal digits per count. Zero and leading zeros are accepted.')
+  await expect(result).toHaveText('')
 })
 
 test('the shared bank counts withdrawals when a multiplication starts', async ({ page }) => {

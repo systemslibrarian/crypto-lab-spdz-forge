@@ -235,7 +235,11 @@ export async function boot(page: Page, theme: 'dark' | 'light'): Promise<void> {
   // named failure naming the locator.
   page.setDefaultTimeout(20_000);
   await page.emulateMedia({ reducedMotion: 'reduce', colorScheme: theme });
-  await page.addInitScript((t) => localStorage.setItem('theme', t), theme);
+  await page.addInitScript((t) => {
+    // The Challenge runs Python in a sandboxed frame that has no storage of its own.
+    if (window.top !== window) return;
+    localStorage.setItem('theme', t);
+  }, theme);
   /* Not page.goto: a suite that navigates and starts asserting cannot
    * tell this lab's server from anyone else's. See e2e/identity.ts. */
   await assertThisLab(page, '.');
@@ -1225,7 +1229,7 @@ export async function driveAllStates(page: Page, theme: string): Promise<void> {
   // ── Variance application ─────────────────────────────────────────────────
   await page.fill('#var-1', '9999999');
   await page.getByRole('button', { name: 'Compute variance over MPC' }).click();
-  await expect(page.locator('#panel-var .chip-warn')).toContainText('at most 6 digits');
+  await expect(page.locator('#panel-var .chip-warn')).toContainText("St. Mary's count must be a whole number entered as 1–6 decimal digits.");
   expect(await bankCount(page), 'a rejected input must not consume triples').toBe(13);
   await scanAt('variance rejected an over-long count');
 
@@ -1283,4 +1287,21 @@ export async function driveAllStates(page: Page, theme: string): Promise<void> {
   // Everything the page can render is now on it; open whatever is still shut.
   await openAllDisclosures(page);
   await scanAt('the finished page with every disclosure open');
+
+  // ── The Python Challenge below the exhibits ──────────────────────────────
+  // Python starts with the first run, so only these two states wait longer.
+  const state = page.locator('#student-state');
+  for (const summary of await page.locator('#challenge summary:visible').all()) await summary.click();
+  await expect(page.locator('#challenge details:not([open]) > summary:visible')).toHaveCount(0);
+  await page.locator('#student-load-worked').click();
+  await page.locator('#student-run').click();
+  await expect(state).toHaveAttribute('data-state', 'complete', { timeout: 120_000 });
+  await expect(page.locator('#student-wins')).toHaveText('20');
+  await scanAt('Challenge: a finished run of the worked attack, every disclosure open');
+
+  await page.locator('#student-code').fill("def adversary(oracle) -> int:\n    raise RuntimeError('stopped on purpose')");
+  await page.locator('#student-run').click();
+  await expect(state).toHaveAttribute('data-state', 'error', { timeout: 120_000 });
+  await expect(state).toContainText('stopped on purpose');
+  await scanAt('Challenge: a run stopped by a Python error');
 }

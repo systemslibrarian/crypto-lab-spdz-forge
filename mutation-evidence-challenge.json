@@ -1,0 +1,280 @@
+{
+  "recordedAt": "2026-12-22T16:40:42.988Z",
+  "testFile": "src/challenge/two-gates.test.ts",
+  "sourceSha256": "efe445cc1bbaef16b387942a2b8c704411743691b930132ae3f7044c4140b60a",
+  "baselineArtifactSha256": "dd8d379ec15716b6b779662ee5b1f19c27fd978af5eda1ca021aa2a33d2ba740",
+  "restoredArtifactSha256": "dd8d379ec15716b6b779662ee5b1f19c27fd978af5eda1ca021aa2a33d2ba740",
+  "mutations": [
+    {
+      "name": "the opposite answer wins",
+      "file": "src/challenge/two-gates.ts",
+      "artifactSha256": "1f73145a989bf889e053b4926e432aa4f3886f9d58e49a168b3abd32aeca2bc0",
+      "failedTest": "counts an answer as a win exactly when it equals the hidden bit"
+    },
+    {
+      "name": "every answer wins",
+      "file": "src/challenge/two-gates.ts",
+      "artifactSha256": "9d40fc548d33abd52bda97135e61de8c036ca6cff35f64863c6dc10c37cfb423",
+      "failedTest": "counts an answer as a win exactly when it equals the hidden bit"
+    },
+    {
+      "name": "the answer 1 always wins",
+      "file": "src/challenge/two-gates.ts",
+      "artifactSha256": "6949e473441e09e0a8ae8050531e258a2d18cc3900f9fea4ea8a79115cf14d37",
+      "failedTest": "counts an answer as a win exactly when it equals the hidden bit"
+    },
+    {
+      "name": "the reported hidden bit is the answer",
+      "file": "src/challenge/two-gates.ts",
+      "artifactSha256": "8807ec06e7c0aa1fea459f4da7249dc1645db9af6340e5c0cd28c433695446e9",
+      "failedTest": "counts an answer as a win exactly when it equals the hidden bit"
+    },
+    {
+      "name": "the advantage is measured with the wrong bit",
+      "file": "src/challenge/two-gates.ts",
+      "artifactSha256": "512b70cb914fc870f34c612b553076b8a0d640dce398656fdeed31b3772358d4",
+      "failedTest": "counts an answer as a win exactly when it equals the hidden bit"
+    },
+    {
+      "name": "the advantage is measured with the hidden bit as the answer",
+      "file": "src/challenge/two-gates.ts",
+      "artifactSha256": "aa39fe953f1a6134897bb8194625d520ec90e848b19cde4c9222808b6d064203",
+      "failedTest": "counts an answer as a win exactly when it equals the hidden bit"
+    },
+    {
+      "name": "the public value shows the hidden mask",
+      "file": "src/challenge/two-gates.ts",
+      "artifactSha256": "34895770d7c534afb08a295f2ecec37970ff41f22286c7ca182d7ac1718bfeff",
+      "failedTest": "shows the values, the hashes and the verdicts that the OpenSSL fixture requires"
+    },
+    {
+      "name": "the two known masks are exchanged",
+      "file": "src/challenge/two-gates.ts",
+      "artifactSha256": "c9521d92a6675d24ede0850ec95d8513d443b39f56dddf23af1efcba899875ca",
+      "failedTest": "shows the values, the hashes and the verdicts that the OpenSSL fixture requires"
+    },
+    {
+      "name": "the third mask is a copy of the second mask",
+      "file": "src/challenge/two-gates.ts",
+      "artifactSha256": "fd7aa83061cdad3336e8385e5b204ea325ca194d27887132695f6dc97a4d1b32",
+      "failedTest": "shows the values, the hashes and the verdicts that the OpenSSL fixture requires"
+    },
+    {
+      "name": "gate one shows the value of gate two",
+      "file": "src/challenge/two-gates.ts",
+      "artifactSha256": "21a0fa4d316f7a82d25deef2e840bbf0b5f1710e02992f309dde9247ea7c283b",
+      "failedTest": "shows the values, the hashes and the verdicts that the OpenSSL fixture requires"
+    },
+    {
+      "name": "gate two shows the value of gate one",
+      "file": "src/challenge/two-gates.ts",
+      "artifactSha256": "b5991879263aa9fbae3cb675b410aaff4514aee28e11382c9c69907698cda0b7",
+      "failedTest": "shows the values, the hashes and the verdicts that the OpenSSL fixture requires"
+    },
+    {
+      "name": "the lab gives the answer away",
+      "file": "src/challenge/two-gates.ts",
+      "artifactSha256": "770cefe428714679bbc28630cbcf6c7ce640c335eaadf37927a83d1f3f7facd7",
+      "failedTest": "allows one run per game and gives exactly the seven values of the corrupt party"
+    },
+    {
+      "name": "the immediate check also lets the hash out",
+      "file": "src/challenge/two-gates.ts",
+      "artifactSha256": "ed98aaf8d971f56b52f2c2cc2cb8631371b61a02e69fb7aede99d1a288e4dfb7",
+      "failedTest": "is won in exactly half of all deals without the error, and with the immediate check"
+    },
+    {
+      "name": "the delayed check never sends a hash",
+      "file": "src/challenge/two-gates.ts",
+      "artifactSha256": "9f3d152d645f8393cd13f2e0f77b298793c174b4516d5d80a15e5be782bf8d31",
+      "failedTest": "is always won by the solution when the check is delayed"
+    },
+    {
+      "name": "the verdict is the opposite of the check",
+      "file": "src/challenge/two-gates.ts",
+      "artifactSha256": "fe38d5d7004175540d2f204bd038954ca076d5d9170931c470bf67fdd0332a63",
+      "failedTest": "shows the values, the hashes and the verdicts that the OpenSSL fixture requires"
+    },
+    {
+      "name": "no check finds the error",
+      "file": "src/challenge/two-gates.ts",
+      "artifactSha256": "aca434f675e0af1edfe9ddb4b86aaa74c05694384828db8b8dae86593d4b1b4c",
+      "failedTest": "shows the values, the hashes and the verdicts that the OpenSSL fixture requires"
+    },
+    {
+      "name": "the error is never added",
+      "file": "src/challenge/two-gates.ts",
+      "artifactSha256": "527ee6584f5a4b82535cb37fd8940027fea4c3841ea1ba38ef4aacd30ada51fe",
+      "failedTest": "is always won by the solution when the check is delayed"
+    },
+    {
+      "name": "the error is always added",
+      "file": "src/challenge/two-gates.ts",
+      "artifactSha256": "bd4035ac3d53c8db87ebc32bd1eaace85715f31abecba0f77ce1c732e447d40e",
+      "failedTest": "is won in exactly half of all deals without the error, and with the immediate check"
+    },
+    {
+      "name": "the protocol always hides a 0",
+      "file": "src/challenge/two-gates.ts",
+      "artifactSha256": "303cc804c2cf82adffdfbf17b3c428049c3d43e2814939190e1645f18c41e960",
+      "failedTest": "is always won by the solution when the check is delayed"
+    },
+    {
+      "name": "two runs per game",
+      "file": "src/challenge/two-gates.ts",
+      "artifactSha256": "2ed21ba9d242a2309ac59444bfd095a6f05468cdc971d63706703b93fcfbd781",
+      "failedTest": "stops the game on another error value or a second run"
+    },
+    {
+      "name": "runs are not counted",
+      "file": "src/challenge/two-gates.ts",
+      "artifactSha256": "be7f870eb23a381e9c5795a5def1aaaf8c356eadd1e0ed73283bf561227f82c9",
+      "failedTest": "stops the game on another error value or a second run"
+    },
+    {
+      "name": "the error True counts as 1",
+      "file": "src/challenge/two-gates.ts",
+      "artifactSha256": "e76943dd70719439dd81d8b8bebf13e42b180774ae24c0989d0bdf22606fbb2e",
+      "failedTest": "stops the game on another error value or a second run"
+    },
+    {
+      "name": "the text \"1\" counts as 1",
+      "file": "src/challenge/two-gates.ts",
+      "artifactSha256": "39323a1ce25c2876e26e5ff92384cef6c484cd68fd436f8846790262265e52f8",
+      "failedTest": "stops the game on another error value or a second run"
+    },
+    {
+      "name": "a missing error counts as 0",
+      "file": "src/challenge/two-gates.ts",
+      "artifactSha256": "efb2db9864558a25ee7330df1386b8ca5d8a48b2cb5b4e78070e956bc9fda16d",
+      "failedTest": "stops the game on another error value or a second run"
+    },
+    {
+      "name": "every other error value counts as 1",
+      "file": "src/challenge/two-gates.ts",
+      "artifactSha256": "2ad98501aada21cde3948f75fa4d47924d65381aff8b5a001a232b2826f1191e",
+      "failedTest": "stops the game on another error value or a second run"
+    },
+    {
+      "name": "the answer 2 is accepted",
+      "file": "src/challenge/two-gates.ts",
+      "artifactSha256": "37707e92c8c2387a3d39981778833ef56fd50da5cd34500f104e57189024a8de",
+      "failedTest": "refuses every answer that is not the number 0 or 1"
+    },
+    {
+      "name": "every answer is read as 0 or 1",
+      "file": "src/challenge/two-gates.ts",
+      "artifactSha256": "b88ffa9eee03ba0166edde31a38975503cd6293532a294b21c4fac62f9be98eb",
+      "failedTest": "refuses every answer that is not the number 0 or 1"
+    },
+    {
+      "name": "the hidden bit is always 0",
+      "file": "src/challenge/two-gates.ts",
+      "artifactSha256": "d98771db2f7b846837168a325344891bb88878211807079ee019555a154e3aef",
+      "failedTest": "draws a new hidden bit, new masks and new gate values for every game"
+    },
+    {
+      "name": "the hidden bit comes from the wrong bit of the byte",
+      "file": "src/challenge/two-gates.ts",
+      "artifactSha256": "4e9d298f1cf825e4eaac51f1c110f8eae04513d59155342565d0bb93ddd8ce63",
+      "failedTest": "takes the hidden bit from the last bit of one random byte"
+    },
+    {
+      "name": "every game has the same masks and gate values",
+      "file": "src/challenge/two-gates.ts",
+      "artifactSha256": "9e09f56b6889e60bba64306b54b212c1a01fdc8e69b3ed8b8457ddb59ee1261a",
+      "failedTest": "draws a new hidden bit, new masks and new gate values for every game"
+    },
+    {
+      "name": "one random number is used for all masks and gate values",
+      "file": "src/challenge/two-gates.ts",
+      "artifactSha256": "400d82e6cf39af67c63e4bfcc51b65b9f2191270ae32b34feee653a5b47ebd10",
+      "failedTest": "gives the hidden bit and each of the five numbers its own random byte"
+    },
+    {
+      "name": "a lost game is called right",
+      "file": "src/challenge/two-gates.ts",
+      "artifactSha256": "f002bae5b7b5b2d9bfb4d5b666cf17a84b6ca0089634aa4e714096765802c4d6",
+      "failedTest": "names the hidden bit, the answer and what the check did, in plain words"
+    },
+    {
+      "name": "the message names the answer as the hidden bit",
+      "file": "src/challenge/two-gates.ts",
+      "artifactSha256": "6e9204ffddc129a5b6f7bfb00f853bfa49c456d3b8d52277389cbca3fba9f3d7",
+      "failedTest": "names the hidden bit, the answer and what the check did, in plain words"
+    },
+    {
+      "name": "the message repeats the hidden bit as the answer",
+      "file": "src/challenge/two-gates.ts",
+      "artifactSha256": "a5e14b01d5701425d06e6649b87538e028666c1782f2ab418a597eefa99fb648",
+      "failedTest": "names the hidden bit, the answer and what the check did, in plain words"
+    },
+    {
+      "name": "the message forgets a game without a run",
+      "file": "src/challenge/two-gates.ts",
+      "artifactSha256": "26949f398258a3ae420e525fe8143efc85d320d85c84e52bc799f62eee5e6101",
+      "failedTest": "names the hidden bit, the answer and what the check did, in plain words"
+    },
+    {
+      "name": "the message describes the other check",
+      "file": "src/challenge/two-gates.ts",
+      "artifactSha256": "36fbb78768c744d07c3c3a2e897ef9403c422e9573e6c58811a29da5381188d4",
+      "failedTest": "names the hidden bit, the answer and what the check did, in plain words"
+    },
+    {
+      "name": "the message is wrong about the error in the delayed check",
+      "file": "src/challenge/two-gates.ts",
+      "artifactSha256": "9469ccf5e33d5ed7fd63ba3938429561aed22f4f26f437d856e36ab3bc507ac2",
+      "failedTest": "names the hidden bit, the answer and what the check did, in plain words"
+    },
+    {
+      "name": "the message is wrong about the error in the immediate check",
+      "file": "src/challenge/two-gates.ts",
+      "artifactSha256": "1cf7937fe282b2f56cdb23b248eca87c58942d119a0ab8b29ce2a3c4785c307b",
+      "failedTest": "names the hidden bit, the answer and what the check did, in plain words"
+    },
+    {
+      "name": "the record names the wrong check",
+      "file": "src/challenge/two-gates.ts",
+      "artifactSha256": "62a06cb2321a2fc95941e303b37570d06ee13dfd3e77d9a4d7070fc3a5e53bac",
+      "failedTest": "writes the hidden values and the run into the record after the game"
+    },
+    {
+      "name": "the record always reports an error",
+      "file": "src/challenge/two-gates.ts",
+      "artifactSha256": "059308c298467f066470ae5b3eca33e291a33513611e41637ff698cb804eb1d9",
+      "failedTest": "writes the hidden values and the run into the record after the game"
+    },
+    {
+      "name": "the record shows the hidden bit as the answer",
+      "file": "src/challenge/two-gates.ts",
+      "artifactSha256": "3e7654e33014c1d7c94323770b5d5e465e4351f3630a23516294cb1b5e94ef6a",
+      "failedTest": "writes the hidden values and the run into the record after the game"
+    },
+    {
+      "name": "the record names the wrong hidden bit",
+      "file": "src/challenge/two-gates.ts",
+      "artifactSha256": "f67cbca4208e30a1a548aee8d6f6140479e8d49111e619206915bbacb993225c",
+      "failedTest": "writes the hidden values and the run into the record after the game"
+    },
+    {
+      "name": "the record shows a mask that the program knew",
+      "file": "src/challenge/two-gates.ts",
+      "artifactSha256": "4a3388e18b4248c39355ea0d8c215b13ddb7208f9809e783162bc90143f39a7c",
+      "failedTest": "writes the hidden values and the run into the record after the game"
+    },
+    {
+      "name": "the record is wrong about the abort",
+      "file": "src/challenge/two-gates.ts",
+      "artifactSha256": "8d7811d6018d949bcd77004a9142b05e7e49340da0674758eea3b72fb8825946",
+      "failedTest": "writes the hidden values and the run into the record after the game"
+    },
+    {
+      "name": "the record always reports a hash",
+      "file": "src/challenge/two-gates.ts",
+      "artifactSha256": "b59fccf0f0100f663c5d22e5a15c6daa34e6b4a42f9fba8956fad5f51d8e88c0",
+      "failedTest": "writes the hidden values and the run into the record after the game"
+    }
+  ],
+  "allKilled": true
+}

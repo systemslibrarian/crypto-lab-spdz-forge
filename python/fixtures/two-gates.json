@@ -1,0 +1,17 @@
+{
+  "source": "The rows are fixed deals that follow the rules of the two-gate model: m_d = (bit + lambda1 + lambda2 + lambda3) mod 17, offset = error * lambda1, and the honest party hashes the text delayed-check-teaching-v1:first:(second - offset) mod 17. The value of sha256_abc is the published SHA-256 test of RFC 6234, section 8.5 (TEST1).",
+  "computed_with": "Integer arithmetic of the Bash shell and the command line of OpenSSL 3.0.13 (openssl dgst -sha256). Neither the code of the page nor the code of the kit was used.",
+  "sha256_abc": "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad",
+  "deals": [
+    { "bit": 0, "lambda1": 5, "lambda2": 3, "lambda3": 9, "first": 9, "second": 11, "error": 1, "m_d": 0, "offset": 5, "hashed_text": "delayed-check-teaching-v1:9:6", "delayed_hash": "b526aa73ebfaf8ca9cb3f1f83374eaee712ded1ee53b2ffc869e4550299a4b17", "verdict": "abort" },
+    { "bit": 1, "lambda1": 5, "lambda2": 3, "lambda3": 9, "first": 9, "second": 11, "error": 1, "m_d": 1, "offset": 5, "hashed_text": "delayed-check-teaching-v1:9:6", "delayed_hash": "b526aa73ebfaf8ca9cb3f1f83374eaee712ded1ee53b2ffc869e4550299a4b17", "verdict": "abort" },
+    { "bit": 0, "lambda1": 5, "lambda2": 3, "lambda3": 9, "first": 9, "second": 11, "error": 0, "m_d": 0, "offset": 0, "hashed_text": "delayed-check-teaching-v1:9:11", "delayed_hash": "c237acd8006be5391a6d18261c7100498aab64d4d92a43659fd42789220f326c", "verdict": "accept" },
+    { "bit": 1, "lambda1": 5, "lambda2": 3, "lambda3": 9, "first": 9, "second": 11, "error": 0, "m_d": 1, "offset": 0, "hashed_text": "delayed-check-teaching-v1:9:11", "delayed_hash": "c237acd8006be5391a6d18261c7100498aab64d4d92a43659fd42789220f326c", "verdict": "accept" },
+    { "bit": 1, "lambda1": 16, "lambda2": 16, "lambda3": 16, "first": 0, "second": 0, "error": 1, "m_d": 15, "offset": 16, "hashed_text": "delayed-check-teaching-v1:0:1", "delayed_hash": "90358ae81a8d5fcba59183323a501074b1498e4887f14c0c06858ea983f0a53d", "verdict": "abort" },
+    { "bit": 0, "lambda1": 0, "lambda2": 0, "lambda3": 0, "first": 16, "second": 16, "error": 1, "m_d": 0, "offset": 0, "hashed_text": "delayed-check-teaching-v1:16:16", "delayed_hash": "02b322be6f85eae7a1fccdf2f6dd59f12abcd1701eaac0e83868d97faaecf77c", "verdict": "abort" },
+    { "bit": 1, "lambda1": 0, "lambda2": 12, "lambda3": 4, "first": 7, "second": 2, "error": 1, "m_d": 0, "offset": 0, "hashed_text": "delayed-check-teaching-v1:7:2", "delayed_hash": "ac4fbfc557bf534f1fe51376fd20d81a3a3a47b7157b0d45a937d95b858ba29a", "verdict": "abort" },
+    { "bit": 0, "lambda1": 13, "lambda2": 8, "lambda3": 1, "first": 4, "second": 2, "error": 1, "m_d": 5, "offset": 13, "hashed_text": "delayed-check-teaching-v1:4:6", "delayed_hash": "aca2c53e3b1840a9e8e2637d3ba3adab94850e65f0f7107b15eddb8866161868", "verdict": "abort" },
+    { "bit": 0, "lambda1": 1, "lambda2": 6, "lambda3": 14, "first": 10, "second": 0, "error": 0, "m_d": 4, "offset": 0, "hashed_text": "delayed-check-teaching-v1:10:0", "delayed_hash": "b9823eef3c391eaf11a02ca84238b0a3852cace4159516a500774d05e3a221cc", "verdict": "accept" },
+    { "bit": 1, "lambda1": 16, "lambda2": 5, "lambda3": 7, "first": 9, "second": 11, "error": 0, "m_d": 12, "offset": 0, "hashed_text": "delayed-check-teaching-v1:9:11", "delayed_hash": "c237acd8006be5391a6d18261c7100498aab64d4d92a43659fd42789220f326c", "verdict": "accept" }
+  ]
+}

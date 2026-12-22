@@ -10,6 +10,8 @@ An interactive, browser-only demo of **SPDZ** (Damgård–Pastro–Smart–Zakar
 
 **Semi-honest** security assumes parties follow the protocol. The SPDZ protocol protects the specified computation against active deviations under its assumptions, even when all but one party are corrupt. The check can reject a candidate result and cause an abort. It does not identify a responsible party, establish that all parties followed the protocol, or validate their private inputs.
 
+The page also has a **Challenge**: students write a Python program that plays the corrupt party in the Z₁₇ two-gate trace, learns a hidden bit before the protocol aborts, and is measured over many fresh games. A second exercise runs the same program against an immediate check.
+
 All arithmetic on the page is genuine field arithmetic in BigInt, with shares drawn from the platform CSPRNG. **This is a teaching demo, not production crypto**: the three "parties" run in one browser tab, and triples/shares come from a trusted dealer (see *What's real vs modeled* below).
 
 ## Exhibits
@@ -22,6 +24,29 @@ All arithmetic on the page is genuine field arithmetic in BigInt, with shares dr
 6. **The MAC key that leaked through a rushing check** — "no party holds α" is a statement about the protocol; this exhibit runs what two of three analysed frameworks did to it. Source: Kyster, Huss Nielsen, Oechsner and Scholl, *Rushing at SPDZ: On the Practical Security of Malicious MPC Implementations*, §3.1–§3.2. **Check 1 (the leak):** corrupt P₁ opens x + 1, so the check will fail; it commits to junk, waits for the honest parties to open their check shares, and computes α = −Σσᵢ from them and its own share — then withholds its opening, so the check hangs instead of aborting. **Check 2 (the forgery):** in a computation still in flight, f(x, y) = (x·r)·y with P₁'s input x = 0, P₁ adds 1 to its share of [x·r] and α to the MAC share; every later MAC check passes and the opened "result" is y, honest P₀'s input. **The fix:** run the checks strictly one after another and release nothing until a check completes — in either order check 2 then aborts — or use the paper's masked MAC check. [Section 5.2.2, Figure 4 and Appendix B](https://opencryptology.org/2025/789.pdf#page=10) analyze the protection against MAC-key leakage with a common MAC key across threads and the paper's preprocessing assumptions. The classroom check models check ordering in one tab. With inconsistent preprocessing keys, the separate Off-Key result still allows selective failure under a masked check ([§§4.3–4.4](https://opencryptology.org/2026/2533.pdf#page=8)). A second card runs the batched "what if" from Huang, *Challenge Binding in FRESCO SPDZ2k: A Message-Level Case Study* (2026): if the batch coefficients are known before the shares are sent, the shift e = (r₂, −r₁) leaves the weighted check at zero and two wrong outputs are released; with coefficients drawn after the values are fixed (this lab's stated rule, and the SPDZ paper's) the same shift aborts. The paper's two printed residues, 11202993594072244072 and 735198847291711055, are recomputed from its recorded output pairs and labelled as the paper's figures.
 7. **Offline vs online** — a shared live bank for the ordinary Beaver walkthrough and the variance circuit. Starting a Beaver run withdraws one triple before the walkthrough reveals any steps. Variance withdraws four together before computation. The counter tracks withdrawals, while the variance output separately counts completed multiplication transcripts. Research exercises can use their own triples.
 8. **Three hospitals compute a variance** — a circuit that squares shared inputs, opens neither intermediate sum separately and returns the authenticated integer numerator M = n·Σv² − (Σv)². Dividing M by n² in the clear gives the population variance. The browser independently averages squared distances from the mean using the plaintext inputs. The sibling [silent-tally](https://systemslibrarian.github.io/crypto-lab-silent-tally/) computes sums. The final opening reconstructs a candidate numerator before checking it. A failed masked opening during multiplication stops the run before the numerator is opened. An abort prevents accepting a statistic and leaves any information already seen intact. Even an accepted statistic can disclose information about inputs. A variance of zero tells each hospital that the other counts equal its own. For a nonzero example, both (0, 0, 1) and (3, 3, 4) have variance 2/9. The statistic alone does not distinguish these two sets of counts.
+9. **Challenge** — write your own attack in Python and measure it (see below).
+
+## Challenge: learn a hidden bit before the abort
+
+This part uses the Z₁₇ model of exhibit 5. All numbers are whole numbers from 0 to 16, and all calculations are modulo 17. An honest party has a hidden bit d. Three random masks hide it: m_d = d + λ₁ + λ₂ + λ₃. The student's program is the corrupt party. It knows m_d, λ₂, λ₃ and the correct values of two gates, `first` and `second`. When it adds an error of 1 in gate one, the honest party still has `first` in gate one, but it has `second` − λ₁ in gate two. It then hashes its own two values with SHA-256.
+
+- **What the student writes:** `def adversary(oracle) -> int`. The program may call `oracle.run(error)` once per game, where the error is 0 (follow the protocol) or 1 (add an error of 1 in gate one).
+- **What the program receives:** a dictionary with `m_d`, `lambda2`, `lambda3`, `first`, `second`, `delayed_hash` (hexadecimal text, or an empty text when no hash was sent) and `verdict` (`abort` or `accept`).
+- **How a game is won:** the program returns the whole number 0 or 1, and it equals d. Every game has a new hidden bit, new masks and new gate values. An abort does not change the result of the game.
+- **What stops a run:** an exception, a second call, another error value, an answer other than 0 or 1, or more than 4 seconds for one game. A stopped game counts neither as a win nor as a loss.
+
+| Exercise | Program | Predicted result |
+| --- | --- | --- |
+| Delayed check | the starter, which always answers 0 | half of the games, signed advantage 0 |
+| Delayed check | the worked attack: add the error, then try all 17 values of λ₁ | every game, signed advantage 1 |
+| Delayed check | the same program without the error | half of the games, signed advantage 0 |
+| Immediate check | the worked attack without changes | half of the games, signed advantage 0 |
+
+With the immediate check, no hash is sent. The program can calculate only m_d − λ₂ − λ₃ = d + λ₁. This value is uniform for both hidden bits, so no program can do better than a guess.
+
+The Challenge is a small teaching model. It says nothing about SPDZ's own MAC check or about a real framework.
+
+**Python kit:** the page offers `spdz-forge-python-kit.zip` with the same games for a student's own computer. It needs Python 3.10 or newer and no other package. The source is in [`python/`](python/), with starters, worked solutions, a command that plays the games, and its own tests.
 
 ## When to Use It
 
@@ -100,10 +125,11 @@ Original SPDZ (2012) is distinguished throughout from later SPDZ-family work —
 ```bash
 npm ci
 npm run dev        # Vite dev server
-npm test           # Vitest unit tests + KATs
+npm test           # Python kit tests, then Vitest unit tests + KATs
 npm run build      # typecheck + production build
 npm run test:a11y  # behavior + dark-theme WCAG 2.1 AA gate at desktop/380px (port 4352)
 npm run test:mutations # replay three focused Off-Key mutations; each owning test must fail
+npm run test:challenge-mutations # replay the deliberate mistakes in the Challenge game; each owning test must fail
 ```
 
 ## Related Demos
@@ -115,10 +141,12 @@ npm run test:mutations # replay three focused Off-Key mutations; each owning tes
 
 ## Build & Verify
 
-- **76 Vitest unit tests** across 8 files (`src/**/*.test.ts`), covering field arithmetic, share/open round trips, MAC accept/reject for every party and delta, the exact identity the MAC panel reports (Σσᵢ = macΔ − α·Δ, so only the precise forgery passes and a MAC-only edit still aborts), Beaver correctness on typical/boundary/randomized operands, single-use enforcement, the triple-reuse leak, the semi-honest vulnerable path *exhibiting* the flaw, the y = 0 case where the opening lie is absorbed and the product stays correct (SPDZ aborts anyway), the session-key consistency control, and the variance circuit incl. fail-closed edge cases — plus the adversarial message boundaries: tampered d and e openings abort; a regression test proves a final-only check would miss the opening attack (z′ = xy + δy verifies); the σ-last-sender cancellation succeeds against the unordered check and fails against commit-then-open; equivocation after commitment is caught; commitments are binding on value and nonce. Eleven Off-Key tests independently verify both residual formulas, same-context/non-leakage controls, unmasked recovery, masked bit inference, the private affine view, ordinary corruption, all bit/guess combinations, and fail-closed input bounds.
+- **104 Vitest unit tests** across 11 files (`src/**/*.test.ts`), covering field arithmetic, share/open round trips, MAC accept/reject for every party and delta, the exact identity the MAC panel reports (Σσᵢ = macΔ − α·Δ, so only the precise forgery passes and a MAC-only edit still aborts), Beaver correctness on typical/boundary/randomized operands, single-use enforcement, the triple-reuse leak, the semi-honest vulnerable path *exhibiting* the flaw, the y = 0 case where the opening lie is absorbed and the product stays correct (SPDZ aborts anyway), the session-key consistency control, and the variance circuit incl. fail-closed edge cases — plus the adversarial message boundaries: tampered d and e openings abort; a regression test proves a final-only check would miss the opening attack (z′ = xy + δy verifies); the σ-last-sender cancellation succeeds against the unordered check and fails against commit-then-open; equivocation after commitment is caught; commitments are binding on value and nonce. Eleven Off-Key tests independently verify both residual formulas, same-context/non-leakage controls, unmasked recovery, masked bit inference, the private affine view, ordinary corruption, all bit/guess combinations, and fail-closed input bounds. Thirteen Challenge tests cover the win condition, the limits, the fresh random values and everything that a student's program sees. They play all 34 combinations of the hidden bit and λ₁: the worked attack wins all of them with the delayed check, and 17 of them without the error or with the immediate check.
+- **13 Python tests** (`python/tests/test_kit.py`) check the take-home kit. The kit and the page must both reproduce `python/fixtures/two-gates.json`, whose values come from shell arithmetic and OpenSSL.
 - **16 known-answer assertions** in `src/spdz/kats.test.ts`. SPDZ is a paper, not an RFC — it publishes no test vectors — so the KATs are (a) closed-form Mersenne-61 field identities derived independently on paper, and (b) fixed-randomness protocol vectors with every share, MAC, and transcript value hand-computed from the SPDZ equations and pinned as literals.
-- **16 functional browser tests** (`e2e/behavior.spec.ts`) assert the real arithmetic, abort semantics, the no-attribution rule for aborts, triple-bank accounting, fail-closed behavior, Off-Key attacker/teaching view separation, matching and rejected selective-failure guesses, the same-context repair, and evidence retirement after editable controls change against the production build.
+- **24 functional browser tests** (`e2e/behavior.spec.ts`) assert the real arithmetic, abort semantics, the no-attribution rule for aborts, triple-bank accounting, fail-closed behavior, Off-Key attacker/teaching view separation, matching and rejected selective-failure guesses, the same-context repair, and evidence retirement after editable controls change against the production build. Fifteen more browser tests (`e2e/challenge.spec.ts`) run student programs in the Challenge panel.
 - **3 focused mutations** (`scripts/mutations.mjs`) remove the β-authenticated attack mask, move the repaired mask into β, or omit Δ·g from the attack request. Each named owning test must turn red, and the script restores the source byte-for-byte and reruns the clean control.
+- **45 deliberate mistakes in the Challenge game** (`scripts/challenge-mutations.mjs`) each change one rule, one disclosed value or one message. The named test must fail for each of them. The last results are in `mutation-evidence-challenge.json`.
 - **Accessibility gate:** `@axe-core/playwright` scans the dark-only production build at desktop and 380px widths, scanning the ALARM/ABORT variants *while they are rendered* and then the accepted variants that replace them; zero WCAG 2.1 A/AA violations required. Pull requests run the same gate (`ci.yml`); the GitHub Pages deploy is blocked if unit tests, the typechecked build, or the browser gate fail.
 
 ---
