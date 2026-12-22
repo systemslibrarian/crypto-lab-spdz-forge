@@ -10,7 +10,10 @@ test('ordinary addition identifies invalid input and supports a retry after inte
   const y = addition.getByRole('textbox', { name: 'Secret y', exact: true })
   const out = addition.locator('#add-out')
   const status = addition.locator('#add-status')
+  const guidance = 'Enter 1–9 decimal digits per operand. Zero and leading zeros are accepted.'
 
+  await expect(x).toHaveAccessibleDescription(guidance)
+  await expect(y).toHaveAccessibleDescription(guidance)
   await x.fill('19')
   await y.fill('23')
   await run.press('Enter')
@@ -19,10 +22,12 @@ test('ordinary addition identifies invalid input and supports a retry after inte
   await run.press('Enter')
   await expect(y).toBeFocused()
   await expect(y).toHaveAttribute('aria-invalid', 'true')
+  await expect(y).toHaveAccessibleDescription(/Enter 1–9 decimal digits per operand.*Secret y must be a whole number/)
   await expect(y).toHaveAccessibleDescription(/Secret y must be a whole number.*Nothing was shared/)
   await expect(out.getByRole('table')).toHaveCount(0)
   await y.fill('7')
   await expect(y).not.toHaveAttribute('aria-invalid')
+  await expect(y).toHaveAccessibleDescription(guidance)
 
   await page.evaluate(() => {
     const getRandomValues = Crypto.prototype.getRandomValues

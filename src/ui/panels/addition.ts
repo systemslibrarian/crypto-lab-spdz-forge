@@ -18,8 +18,9 @@ function readSmallInt(input: HTMLInputElement): bigint | null {
 }
 
 export function renderAdditionPanel(mount: HTMLElement): void {
-  const xInput = h('input', { id: 'add-x', type: 'text', inputmode: 'numeric', value: '12' })
-  const yInput = h('input', { id: 'add-y', type: 'text', inputmode: 'numeric', value: '30' })
+  const hintId = 'add-input-hint'
+  const xInput = h('input', { id: 'add-x', type: 'text', inputmode: 'numeric', value: '12', 'aria-describedby': hintId })
+  const yInput = h('input', { id: 'add-y', type: 'text', inputmode: 'numeric', value: '30', 'aria-describedby': hintId })
   const status = h('div', { id: 'add-status', role: 'status' })
   const out = h('div', { id: 'add-out', class: 'result-region' })
 
@@ -29,14 +30,14 @@ export function renderAdditionPanel(mount: HTMLElement): void {
   const errorId = (input: HTMLInputElement): string => `${input.id}-error`
   const clearInputError = (input: HTMLInputElement): void => {
     input.removeAttribute('aria-invalid')
-    input.removeAttribute('aria-describedby')
+    input.setAttribute('aria-describedby', hintId)
     status.querySelector(`#${errorId(input)}`)?.remove()
   }
   const showInputError = (input: HTMLInputElement, name: string): void => {
     const error = chip('warn', '⚠', `${name} must be a whole number of at most 9 digits. Nothing was shared.`)
     status.append(h('p', { id: errorId(input) }, error))
     input.setAttribute('aria-invalid', 'true')
-    input.setAttribute('aria-describedby', errorId(input))
+    input.setAttribute('aria-describedby', `${hintId} ${errorId(input)}`)
   }
   for (const input of inputs) {
     input.addEventListener('input', () => {
@@ -181,6 +182,7 @@ export function renderAdditionPanel(mount: HTMLElement): void {
   }
 
   mount.append(
+    h('p', { id: hintId, class: 'note' }, 'Enter 1–9 decimal digits per operand. Zero and leading zeros are accepted.'),
     h(
       'div',
       { class: 'controls' },
