@@ -14,6 +14,8 @@ import { chip, clear, fe, h } from '../dom'
 
 const HOSPITALS = ['General', "St. Mary's", 'County']
 const TRIPLES_NEEDED = HOSPITALS.length + 1
+const COUNT_FORMAT = /^\d{1,6}$/
+const COUNT_HELP_ID = 'var-count-help'
 
 // Round the exact nonnegative M/9 once, at the precision shown to students.
 function formatHospitalVariance(numerator: bigint): string {
@@ -23,24 +25,31 @@ function formatHospitalVariance(numerator: bigint): string {
 
 export function renderVariancePanel(mount: HTMLElement): void {
   const inputs = [
-    h('input', { id: 'var-0', type: 'text', inputmode: 'numeric', value: '120' }),
-    h('input', { id: 'var-1', type: 'text', inputmode: 'numeric', value: '95' }),
-    h('input', { id: 'var-2', type: 'text', inputmode: 'numeric', value: '160' }),
+    h('input', { id: 'var-0', type: 'text', inputmode: 'numeric', value: '120', 'aria-describedby': COUNT_HELP_ID }),
+    h('input', { id: 'var-1', type: 'text', inputmode: 'numeric', value: '95', 'aria-describedby': COUNT_HELP_ID }),
+    h('input', { id: 'var-2', type: 'text', inputmode: 'numeric', value: '160', 'aria-describedby': COUNT_HELP_ID }),
   ]
   const lieBox = h('input', { id: 'var-lie', type: 'checkbox' })
   const status = h('div', { id: 'var-status', role: 'status' })
   const out = h('div', { id: 'var-details' })
   const retired = h('p', { class: 'note' }, 'Variance evidence cleared. Compute again for the current settings.')
+  let rejectedCount: HTMLInputElement | null = null
   const clearCountError = (): void => {
-    for (const input of inputs) {
-      input.removeAttribute('aria-invalid')
-      input.removeAttribute('aria-describedby')
-    }
+    if (!rejectedCount) return
+    rejectedCount.removeAttribute('aria-invalid')
+    rejectedCount.setAttribute('aria-describedby', COUNT_HELP_ID)
+    rejectedCount = null
   }
   for (const input of [...inputs, lieBox]) {
     input.addEventListener('input', () => {
+      if (rejectedCount) {
+        if (input === rejectedCount && COUNT_FORMAT.test(input.value.trim())) {
+          clearCountError()
+          clear(status)
+        }
+        return
+      }
       if ((!out.firstChild && !status.firstChild) || status.firstChild === retired) return
-      clearCountError()
       clear(out)
       status.replaceChildren(retired)
     })
@@ -53,12 +62,13 @@ export function renderVariancePanel(mount: HTMLElement): void {
     const values: bigint[] = []
     for (const [i, inp] of inputs.entries()) {
       const v = inp.value.trim()
-      if (!/^\d{1,6}$/.test(v)) {
-        const error = chip('warn', '⚠', `${HOSPITALS[i]} count must be a whole number of at most 6 digits.`)
+      if (!COUNT_FORMAT.test(v)) {
+        const error = chip('warn', '⚠', `${HOSPITALS[i]} count must be a whole number entered as 1–6 decimal digits.`)
         error.id = 'var-count-error'
         status.append(error)
+        rejectedCount = inp
         inp.setAttribute('aria-invalid', 'true')
-        inp.setAttribute('aria-describedby', error.id)
+        inp.setAttribute('aria-describedby', `${COUNT_HELP_ID} ${error.id}`)
         inp.focus()
         return
       }
@@ -189,6 +199,7 @@ export function renderVariancePanel(mount: HTMLElement): void {
       'The statistic itself can reveal information. For example, counts of 0, 0, 1 and 3, 3, 4 both give a population variance of 2/9. Knowing one hospital’s count can rule out possibilities. This browser shows all inputs so you can compare the two calculations.',
 
     ),
+    h('p', { class: 'note', id: COUNT_HELP_ID }, 'Enter 1–6 decimal digits per count. Zero and leading zeros are accepted.'),
     h(
       'div',
       { class: 'controls' },
