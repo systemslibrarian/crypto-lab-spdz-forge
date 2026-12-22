@@ -17,12 +17,12 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          fetch-depth: 3
+          fetch-depth: 0
           persist-credentials: false
       - name: Verify reviewed parent and changed files
         run: |
           set -euo pipefail
-          test "$(git rev-parse HEAD^)" = "fdb69f7361ee41d4eaa0f21c757c97bf699af6f2"
+          test "$(git rev-parse HEAD^)" = "315e9c5259852dba816eea747b9e3a5e851f2b9d"
           git diff --name-only HEAD^ HEAD | LC_ALL=C sort > /tmp/lesson-reviewed-paths
           printf '%s\n' .github/workflows/deploy.yml | diff - /tmp/lesson-reviewed-paths
           test "$(git rev-parse HEAD:src/ui/panels/variance.ts)" = "09e44539a43a7e6cb8d7bd8211da7441b5a5eff7"
