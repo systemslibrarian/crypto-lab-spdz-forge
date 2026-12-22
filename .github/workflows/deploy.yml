@@ -1,111 +1,42 @@
-name: Publish reviewed SPDZ Forge variance feedback
+name: Deploy to GitHub Pages
 
 on:
   push:
     branches: [main]
+  workflow_dispatch:
 
 permissions:
   contents: read
 
 concurrency:
-  group: spdz-forge-variance-feedback-${{ github.sha }}
-  cancel-in-progress: false
+  group: pages
+  cancel-in-progress: true
 
 jobs:
+  # The gate, called rather than copied -- the same file the Dependabot
+  # auto-merge waits on, so what merges a bump and what publishes it are
+  # one definition and cannot drift apart.
+  gate:
+    uses: ./.github/workflows/gate.yml
   build:
+    needs: gate
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
         with:
-          fetch-depth: 0
-          persist-credentials: false
-      - name: Verify reviewed parent and changed files
-        run: |
-          set -euo pipefail
-          test "$(git rev-parse HEAD^)" = "315e9c5259852dba816eea747b9e3a5e851f2b9d"
-          git diff --name-only HEAD^ HEAD | LC_ALL=C sort > /tmp/lesson-reviewed-paths
-          printf '%s\n' .github/workflows/deploy.yml | diff - /tmp/lesson-reviewed-paths
-          test "$(git rev-parse HEAD:src/ui/panels/variance.ts)" = "09e44539a43a7e6cb8d7bd8211da7441b5a5eff7"
-          test "$(git rev-parse HEAD:e2e/variance-multiple-errors.spec.ts)" = "4b47228406f3ca80a21b3f8b288ff91d66832f32"
-          # The build's maintenance check inspects the normal deployment file.
-          # Restore its exact bytes in this build checkout before running it.
-          git show a62fa84e9ab08287ee99b46fe9fe9880a0efebaf:.github/workflows/deploy.yml > .github/workflows/deploy.yml
-          test "$(git hash-object .github/workflows/deploy.yml)" = "92f76180fd00b0f51137361fee0cb7733c1b4f3e"
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
-        with:
-          node-version: '24.24.0'
-      - run: npm ci --no-audit --no-fund
-      - run: npm run build
-      - run: npm exec -- playwright install --with-deps chromium --only-shell
-      - name: Run ordinary variance browser and accessibility regression
-        run: |
-          set -euo pipefail
-          # Serve the exact built variance and bank handlers without mounting other exhibits.
-          cat > /tmp/variance-isolated-test.txt <<'ISOLATED'
-          const parser = { exports: {} as { parse: (code: string, options: object) => any } }
-          const getNodeSources = process as unknown as { binding: (name: string) => Record<string, string> }
-          const bundledParser = getNodeSources.binding('natives')['internal/deps/acorn/acorn/dist/acorn']
-          if (!bundledParser) throw new Error('Node parser unavailable')
-          new Function('exports', 'module', bundledParser)(parser.exports, parser)
-
-          test.beforeEach(async ({ page }) => {
-            await page.route('**/assets/index-*.js', async route => {
-              const response = await route.fetch()
-              const source = await response.text()
-              const tree = parser.exports.parse(source, { ecmaVersion: 'latest', sourceType: 'module' })
-              const calls = tree.body.find((node: any) => node.expression?.expressions?.some((item: any) =>
-                source.slice(item.start, item.start + 36).includes('`panel-var`')))
-              if (!calls) throw new Error('The variance mount was unavailable in the production bundle')
-              const selected = calls.expression.expressions.filter((item: any) =>
-                /^\$\(`panel-(var|pre)`/.test(source.slice(item.start, item.end)))
-              if (selected.length !== 2) throw new Error('Expected only the variance and bank mounts')
-              const isolated = source.slice(0, calls.start) + selected.map((item: any) => source.slice(item.start, item.end)).join(';')
-              await route.fulfill({ status: 200, contentType: 'application/javascript', body: isolated })
-            })
-          })
-          ISOLATED
-          python3 - <<'PYTHON'
-          from pathlib import Path
-          test = Path('e2e/variance-multiple-errors.spec.ts')
-          before = test.read_text()
-          first_test = before.index("\ntest(")
-          test.write_text(before[:first_test] + "\n" + Path('/tmp/variance-isolated-test.txt').read_text() + before[first_test:])
-          PYTHON
-          python3 - <<'PYTHON'
-          from pathlib import Path
-          config = Path('playwright.config.ts')
-          before = config.read_text()
-          command = 'npm run build && npm run preview'
-          assert before.count(command) == 1
-          config.write_text(before.replace(command, 'npm run preview'))
-          PYTHON
-          DEBUG=pw:webserver npm exec -- playwright test e2e/variance-multiple-errors.spec.ts --workers=1
-      - name: Verify reviewed production assets
-        run: |
-          set -euo pipefail
-          cat > /tmp/lesson-reviewed.sha256 <<'CHECKSUMS'
-          22adf4006532f9400fc478df3730c99fa8b24b03b3fb301c7818652e89e495d6  dist/assets/index-B84m9WEJ.js
-          4c27d6b173b2db21e32206f287ebcf7886a65aa002c59daf3329ccde3ae2ab0e  dist/assets/index-BpCJuIR0.css
-          e3dd53000ded7de1debffa9bae985d022d7e656f633d55a6988743119b4b66a6  dist/assets/runtime-CSHkSlXR.js
-          6eac34746ccc5ee63eb2728cbe9c1a47e6732091ac3100d3427ca1bebd5c2d74  dist/index.html
-          8cbda7522cdf03a2d5590a0bf2fe6d3c5bd60539481af157273c555862ee888d  dist/pyodide/pyodide-lock.json
-          22514b8be6980e28a02c8b1d6387ce8dfe666fc4edf8d547cff5dce29ff4d972  dist/pyodide/pyodide.asm.mjs
-          e14d49ceca9b4a0e274ea918f3a898de2d3880b6e5573a6cfe1a2267ecc70329  dist/pyodide/pyodide.asm.wasm
-          f126304e074782d62ef847d3f2d6c4e89872fa265b6d0e5ec8abdcb0699caf3d  dist/pyodide/pyodide.mjs
-          2bd3394a145bfbbe5bbc9d9d6ab9136abbb986c6fef6c142b3a2962227aa5c28  dist/pyodide/python_stdlib.zip
-          a06211ca3ad152b685b4e93ab0397da801c18cbced0b73e65f6bd6cbd895773d  dist/spdz-forge-python-kit.zip
-          CHECKSUMS
-          sha256sum --check /tmp/lesson-reviewed.sha256
-          test "$(find dist -type f | wc -l)" -eq 10
-      - name: Record deployment revision and run
-        run: |
-          printf '{"sha":"%s","run":"%s"}\n' "$GITHUB_SHA" "$GITHUB_RUN_ID" > dist/deployment.json
-      - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Build (typecheck gates the build)
+        run: npm run build
+      - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5
         with:
           path: dist
 
   deploy:
-    needs: build
+    needs: [gate, build]
+    runs-on: ubuntu-latest
     permissions:
       contents: read
       pages: write
@@ -113,8 +44,6 @@ jobs:
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
-    runs-on: ubuntu-latest
     steps:
-      - name: Deploy to GitHub Pages
-        id: deployment
-        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346
+      - id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5
