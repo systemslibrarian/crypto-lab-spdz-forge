@@ -69,7 +69,7 @@ test('ordinary variance retires its short announcement and detailed evidence on 
   await panel.getByRole('button', { name: 'Compute variance over MPC' }).press('Enter')
   await expect(status).toContainText('County count must be a whole number')
   await expect(count).toBeFocused()
-  await expect(count).toHaveAttribute('aria-describedby', 'var-count-help var-count-error')
+  await expect(count).toHaveAttribute('aria-describedby', 'var-count-help var-2-error')
 })
 
 test('ordinary variance preserves a count error until the rejected value is corrected', async ({ page }) => {

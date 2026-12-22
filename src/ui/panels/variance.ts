@@ -33,19 +33,18 @@ export function renderVariancePanel(mount: HTMLElement): void {
   const status = h('div', { id: 'var-status', role: 'status' })
   const out = h('div', { id: 'var-details' })
   const retired = h('p', { class: 'note' }, 'Variance evidence cleared. Compute again for the current settings.')
-  let rejectedCount: HTMLInputElement | null = null
-  const clearCountError = (): void => {
-    if (!rejectedCount) return
-    rejectedCount.removeAttribute('aria-invalid')
-    rejectedCount.setAttribute('aria-describedby', COUNT_HELP_ID)
-    rejectedCount = null
+  const countErrors = new Map<HTMLInputElement, HTMLElement>()
+  const clearCountError = (input: HTMLInputElement): void => {
+    countErrors.get(input)?.remove()
+    countErrors.delete(input)
+    input.removeAttribute('aria-invalid')
+    input.setAttribute('aria-describedby', COUNT_HELP_ID)
   }
   for (const input of [...inputs, lieBox]) {
     input.addEventListener('input', () => {
-      if (rejectedCount) {
-        if (input === rejectedCount && COUNT_FORMAT.test(input.value.trim())) {
-          clearCountError()
-          clear(status)
+      if (countErrors.size) {
+        if (countErrors.has(input) && COUNT_FORMAT.test(input.value.trim())) {
+          clearCountError(input)
         }
         return
       }
@@ -56,7 +55,7 @@ export function renderVariancePanel(mount: HTMLElement): void {
   }
 
   const run = (): void => {
-    clearCountError()
+    inputs.forEach(clearCountError)
     clear(status)
     clear(out)
     const values: bigint[] = []
@@ -64,15 +63,19 @@ export function renderVariancePanel(mount: HTMLElement): void {
       const v = inp.value.trim()
       if (!COUNT_FORMAT.test(v)) {
         const error = chip('warn', '⚠', `${HOSPITALS[i]} count must be a whole number entered as 1–6 decimal digits.`)
-        error.id = 'var-count-error'
+        error.id = `${inp.id}-error`
         status.append(error)
-        rejectedCount = inp
+        countErrors.set(inp, error)
         inp.setAttribute('aria-invalid', 'true')
         inp.setAttribute('aria-describedby', `${COUNT_HELP_ID} ${error.id}`)
-        inp.focus()
-        return
+      } else {
+        values.push(BigInt(v))
       }
-      values.push(BigInt(v))
+    }
+    const firstInvalid = countErrors.keys().next().value
+    if (firstInvalid) {
+      firstInvalid.focus()
+      return
     }
     if (bankStats().available < TRIPLES_NEEDED) {
       status.append(chip('warn', '⚠', 'This attempt stopped because the bank had fewer than four triples.'))
