@@ -33,6 +33,7 @@ export function renderVariancePanel(mount: HTMLElement): void {
   const status = h('div', { id: 'var-status', role: 'status' })
   const out = h('div', { id: 'var-details' })
   const retired = h('p', { class: 'note' }, 'Variance evidence cleared. Compute again for the current settings.')
+  const retry = h('p', { class: 'note' }, 'Compute variance again for the current inputs.')
   const countErrors = new Map<HTMLInputElement, HTMLElement>()
   const clearCountError = (input: HTMLInputElement): void => {
     countErrors.get(input)?.remove()
@@ -45,10 +46,11 @@ export function renderVariancePanel(mount: HTMLElement): void {
       if (countErrors.size) {
         if (countErrors.has(input) && COUNT_FORMAT.test(input.value.trim())) {
           clearCountError(input)
+          if (!countErrors.size) status.replaceChildren(retry)
         }
         return
       }
-      if ((!out.firstChild && !status.firstChild) || status.firstChild === retired) return
+      if ((!out.firstChild && !status.firstChild) || status.firstChild === retired || status.firstChild === retry) return
       clear(out)
       status.replaceChildren(retired)
     })
