@@ -4,6 +4,7 @@
  */
 
 import 'crypto-lab-hidden-bit/experiments/style.css'
+import { addNativeKitNotice } from './native-kit-notice'
 import { mountStudentWorkspace, type StudentExercise, type StudentWorkspace } from 'crypto-lab-hidden-bit/experiments'
 
 import delayedCheckSolution from '../python/solutions/delayed_check.py?raw'
@@ -106,7 +107,7 @@ export const immediateCheck: StudentExercise<Bit> = {
 
 export function mountSpdzForgeChallenge(panel: HTMLElement): StudentWorkspace {
   panel.classList.add('student-workspace')
-  return mountStudentWorkspace(panel, {
+  const workspace = mountStudentWorkspace(panel, {
     exercises: [delayedCheck, immediateCheck],
     kind: 'Distinguish',
     level: 'Advanced',
@@ -143,4 +144,6 @@ export function mountSpdzForgeChallenge(panel: HTMLElement): StudentWorkspace {
     pythonKit: { href: 'spdz-forge-python-kit.zip', label: 'Download the Python kit' },
     exportFilename: 'spdz-forge-challenge.json',
   })
+  addNativeKitNotice(panel)
+  return workspace
 }

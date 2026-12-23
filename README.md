@@ -46,7 +46,7 @@ With the immediate check, no hash is sent. The program can calculate only m_d âˆ
 
 The Challenge is a small teaching model. It says nothing about SPDZ's own MAC check or about a real framework.
 
-**Python kit:** the page offers `spdz-forge-python-kit.zip` with the same games for a student's own computer. It needs Python 3.10 or newer and no other package. The source is in [`python/`](python/), with starters, worked solutions, a command that plays the games, and its own tests.
+**Python kit:** the page offers `spdz-forge-python-kit.zip` with the same games for a student's own computer. It needs Python 3.10 or newer and no other package. Run only your own or trusted Python files. The native kit executes them with your local accountâ€™s permissions. The source is in [`python/`](python/), with starters, worked solutions, a command that plays the games, and its own tests.
 
 ## When to Use It
 
