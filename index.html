@@ -154,6 +154,7 @@
     else dedupeBanner();
   })();
 </script>
+    <div class="page-column">
     <main id="app">
       <header class="cl-hero">
         <div class="cl-hero-main">
@@ -212,7 +213,21 @@
         </details>
       </section>
 
-      <section class="panel" aria-labelledby="add-h">
+      <nav class="exhibit-strip" aria-label="Exhibits">
+        <ol role="list">
+          <li><a class="exhibit-strip-item" href="#exhibit-add"><span class="exhibit-strip-num" aria-hidden="true">01</span> Local addition</a></li>
+          <li><a class="exhibit-strip-item" href="#exhibit-beaver"><span class="exhibit-strip-num" aria-hidden="true">02</span> The Beaver triple</a></li>
+          <li><a class="exhibit-strip-item" href="#exhibit-mac"><span class="exhibit-strip-num" aria-hidden="true">03</span> The MAC check</a></li>
+          <li><a class="exhibit-strip-item" href="#exhibit-offkey"><span class="exhibit-strip-num" aria-hidden="true">04</span> Off-Key: when abort leaks a secret</a></li>
+          <li><a class="exhibit-strip-item" href="#exhibit-delayed"><span class="exhibit-strip-num" aria-hidden="true">05</span> When an abort comes too late</a></li>
+          <li><a class="exhibit-strip-item" href="#exhibit-rush"><span class="exhibit-strip-num" aria-hidden="true">06</span> The MAC key that leaked through a rushing check</a></li>
+          <li><a class="exhibit-strip-item" href="#exhibit-pre"><span class="exhibit-strip-num" aria-hidden="true">07</span> Offline vs online</a></li>
+          <li><a class="exhibit-strip-item" href="#exhibit-var"><span class="exhibit-strip-num" aria-hidden="true">08</span> Three hospitals compute a variance</a></li>
+          <li><a class="exhibit-strip-item" href="#challenge"><span class="exhibit-strip-num" aria-hidden="true">09</span> Challenge</a></li>
+        </ol>
+      </nav>
+
+      <section class="panel" id="exhibit-add" aria-labelledby="add-h">
         <span class="panel-kicker">STEP 1 · THE FREE PART</span>
         <h2 id="add-h">Addition is free</h2>
         <p>
@@ -223,7 +238,7 @@
         <div id="panel-add"></div>
       </section>
 
-      <section class="panel" aria-labelledby="beaver-h">
+      <section class="panel" id="exhibit-beaver" aria-labelledby="beaver-h">
         <span class="panel-kicker">STEP 2 · HEADLINE MECHANISM</span>
         <h2 id="beaver-h">Multiplication needs a trick: the Beaver triple</h2>
         <p>
@@ -234,7 +249,7 @@
         <div id="panel-beaver"></div>
       </section>
 
-      <section class="panel" aria-labelledby="mac-h">
+      <section class="panel" id="exhibit-mac" aria-labelledby="mac-h">
         <span class="panel-kicker">STEP 3 · THE REASON THIS LAB EXISTS</span>
         <h2 id="mac-h">Cheat, and let the MAC check catch you</h2>
         <p>
@@ -245,7 +260,7 @@
         <div id="panel-mac"></div>
       </section>
 
-      <section class="panel" aria-labelledby="offkey-h">
+      <section class="panel" id="exhibit-offkey" aria-labelledby="offkey-h">
         <span class="panel-kicker">RESEARCH EXTENSION · KEY CONSISTENCY</span>
         <h2 id="offkey-h">When abort becomes a privacy oracle</h2>
         <p>
@@ -259,7 +274,7 @@
         <div id="panel-offkey"></div>
       </section>
 
-      <section class="panel" aria-labelledby="delayed-h">
+      <section class="panel" id="exhibit-delayed" aria-labelledby="delayed-h">
         <span class="panel-kicker">RESEARCH EXTENSION · DEPENDENT CHECKS</span>
         <h2 id="delayed-h">Can an abort come too late?</h2>
         <p>
@@ -273,7 +288,7 @@
         <div id="panel-delayed"></div>
       </section>
 
-      <section class="panel" aria-labelledby="rush-h">
+      <section class="panel" id="exhibit-rush" aria-labelledby="rush-h">
         <span class="panel-kicker">RESEARCH EXTENSION · CONCURRENT CHECKS</span>
         <h2 id="rush-h">The MAC key that leaked through a rushing check</h2>
         <p>
@@ -289,13 +304,13 @@
         <div id="panel-rush"></div>
       </section>
 
-      <section class="panel" aria-labelledby="pre-h">
+      <section class="panel" id="exhibit-pre" aria-labelledby="pre-h">
         <span class="panel-kicker">STEP 4 · THE ARCHITECTURE</span>
         <h2 id="pre-h">Offline vs online: why SPDZ is deployable</h2>
         <div id="panel-pre"></div>
       </section>
 
-      <section class="panel" aria-labelledby="var-h">
+      <section class="panel" id="exhibit-var" aria-labelledby="var-h">
         <span class="panel-kicker">STEP 5 · A REAL COMPUTATION</span>
         <h2 id="var-h">Three hospitals compute a variance</h2>
         <div id="panel-var"></div>
@@ -442,15 +457,9 @@
 <!-- END GENERATED RELATED DEMOS -->
 
 <footer class="scripture-footer">
-      <p>
-        Related demos:
-        <a href="https://systemslibrarian.github.io/crypto-lab-silent-tally/">crypto-lab-silent-tally</a> ·
-        <a href="https://systemslibrarian.github.io/crypto-lab-shamir-gate/">crypto-lab-shamir-gate</a> ·
-        <a href="https://systemslibrarian.github.io/crypto-lab-garbled-gate/">crypto-lab-garbled-gate</a> ·
-        <a href="https://systemslibrarian.github.io/crypto-lab-ot-gate/">crypto-lab-ot-gate</a>
-      </p>
       <p>So whether you eat or drink or whatever you do, do it all for the glory of God. — 1 Corinthians 10:31</p>
     </footer>
+    </div>
 
     <script type="module" src="/src/main.ts"></script>
   </body>
