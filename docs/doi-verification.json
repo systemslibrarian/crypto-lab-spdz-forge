@@ -17,6 +17,110 @@
       "officialSource": "https://csrc.nist.gov/pubs/fips/180-4/upd1/final",
       "crossrefSource": "https://api.crossref.org/works/10.6028/NIST.FIPS.180-4",
       "note": null
+    },
+    {
+      "catalogId": "CL10118",
+      "doi": "10.1007/978-3-642-32009-5_38",
+      "title": "Multiparty Computation from Somewhat Homomorphic Encryption",
+      "authors": [
+        "Ivan Bjerre Damgård",
+        "Valerio Pastro",
+        "Nigel Paul Smart",
+        "Sarah Zakarias"
+      ],
+      "year": 2012,
+      "venue": "Advances in Cryptology – CRYPTO 2012 (Lecture Notes in Computer Science 7417)",
+      "pages": "643-662",
+      "citation": "Ivan Damgård, Valerio Pastro, Nigel P. Smart, Sarah Zakarias. Multiparty Computation from Somewhat Homomorphic Encryption. Advances in Cryptology – CRYPTO 2012, LNCS 7417, pp. 643–662, 2012.",
+      "checkedUtc": "2026-12-23",
+      "metadataSource": "https://api.openalex.org/works/doi:10.1007/978-3-642-32009-5_38",
+      "identityStatus": "OpenAlex title and first author (Ivan Damgård) match the Master Catalog row. The catalog row gives 2011, the year of the IACR ePrint version; OpenAlex gives 2012, the year of the CRYPTO 2012 proceedings that this DOI identifies. The note follows the OpenAlex abstract."
+    },
+    {
+      "catalogId": "CL14915",
+      "doi": "10.1007/3-540-46766-1_34",
+      "title": "Efficient Multiparty Protocols Using Circuit Randomization",
+      "authors": [
+        "Donald Beaver"
+      ],
+      "year": 1992,
+      "venue": "Advances in Cryptology — CRYPTO ’91",
+      "pages": "420-432",
+      "citation": "Donald Beaver. Efficient Multiparty Protocols Using Circuit Randomization. Advances in Cryptology — CRYPTO ’91, pp. 420–432, 1992.",
+      "checkedUtc": "2026-12-23",
+      "metadataSource": "https://api.openalex.org/works/doi:10.1007/3-540-46766-1_34",
+      "identityStatus": "OpenAlex title and DOI match the Master Catalog row. The catalog row lists no authors; OpenAlex gives Donald Beaver. The catalog gives 1992, the year of the CRYPTO ’91 proceedings; OpenAlex dates its Springer eBook record 2007, which the citation does not use. OpenAlex has no abstract; the note keeps to the title and to what this lab already cites the paper for (the multiplication triple)."
+    },
+    {
+      "catalogId": "EP2012-0642",
+      "doi": "10.1007/978-3-642-40203-6_1",
+      "title": "Practical Covertly Secure MPC for Dishonest Majority – Or: Breaking the SPDZ Limits",
+      "authors": [
+        "Ivan Bjerre Damgård",
+        "Marcel Keller",
+        "Enrique Larraia",
+        "Valerio Pastro",
+        "Peter Schöll",
+        "Nigel Paul Smart"
+      ],
+      "year": 2013,
+      "venue": "Computer Security – ESORICS 2013",
+      "pages": "1-18",
+      "citation": "Ivan Damgård, Marcel Keller, Enrique Larraia, Valerio Pastro, Peter Scholl, Nigel P. Smart. Practical Covertly Secure MPC for Dishonest Majority – Or: Breaking the SPDZ Limits. Computer Security – ESORICS 2013, pp. 1–18, 2013.",
+      "checkedUtc": "2026-12-23",
+      "metadataSource": "https://api.openalex.org/works/doi:10.1007/978-3-642-40203-6_1",
+      "identityStatus": "OpenAlex title and first author (Ivan Damgård) match the Master Catalog row. The catalog row gives 2012, the year of the IACR ePrint version 2012/642; OpenAlex gives 2013, the year of the ESORICS 2013 proceedings that this DOI identifies. The note follows the OpenAlex abstract."
+    },
+    {
+      "catalogId": "CL094",
+      "doi": "10.1007/978-3-032-25324-8_16",
+      "title": "When Trying to Catch Cheaters Breaks the MPC: Breaking and Fixing Delayed Consistency Checks in Trident, Fantastic Four, SWIFT, and Quad",
+      "authors": [
+        "Andreas Brüggemann",
+        "Thomas Schneider"
+      ],
+      "year": 2026,
+      "venue": "Advances in Cryptology – EUROCRYPT 2026",
+      "pages": "457-487",
+      "citation": "Andreas Brüggemann, Thomas Schneider. When Trying to Catch Cheaters Breaks the MPC: Breaking and Fixing Delayed Consistency Checks in Trident, Fantastic Four, SWIFT, and Quad. Advances in Cryptology – EUROCRYPT 2026, pp. 457–487, 2026.",
+      "checkedUtc": "2026-12-23",
+      "metadataSource": "https://api.openalex.org/works/doi:10.1007/978-3-032-25324-8_16",
+      "identityStatus": "OpenAlex title, year 2026 and first author Andreas Brüggemann match the Master Catalog row (whose title adds \"(Full Version)\"). OpenAlex has no abstract; the note keeps to the title and to what Exhibit 5 and the Challenge already cite the paper for."
+    },
+    {
+      "catalogId": "CL2844",
+      "doi": "10.1109/sp61157.2025.00176",
+      "title": "Rushing at SPDZ: On the Practical Security of Malicious MPC Implementations",
+      "authors": [
+        "Alexander Kyster",
+        "Frederik Holm Nielsen",
+        "Sabine Oechsner",
+        "Peter Schöll"
+      ],
+      "year": 2025,
+      "venue": "2025 IEEE Symposium on Security and Privacy (SP)",
+      "pages": "2491-2508",
+      "citation": "Alexander Kyster, Frederik Huss Nielsen, Sabine Oechsner, Peter Scholl. Rushing at SPDZ: On the Practical Security of Malicious MPC Implementations. 2025 IEEE Symposium on Security and Privacy (SP), pp. 2491–2508, 2025.",
+      "checkedUtc": "2026-12-23",
+      "metadataSource": "https://api.openalex.org/works/doi:10.1109/sp61157.2025.00176",
+      "identityStatus": "OpenAlex title, year 2025 and first author Alexander Kyster match the Master Catalog row. The authors here are as OpenAlex lists them; the catalog row and this lab write the second author as Frederik Huss Nielsen and the fourth as Peter Scholl, which the citation keeps. The note follows the OpenAlex abstract."
+    },
+    {
+      "catalogId": "EP2016-0505",
+      "doi": "10.1145/2976749.2978357",
+      "title": "MASCOT: Faster Malicious Arithmetic Secure Computation with Oblivious Transfer",
+      "authors": [
+        "Marcel Keller",
+        "Emmanuela Orsini",
+        "Peter Schöll"
+      ],
+      "year": 2016,
+      "venue": "Proceedings of the 2016 ACM SIGSAC Conference on Computer and Communications Security",
+      "pages": "830-842",
+      "citation": "Marcel Keller, Emmanuela Orsini, Peter Scholl. MASCOT: Faster Malicious Arithmetic Secure Computation with Oblivious Transfer. Proceedings of the 2016 ACM SIGSAC Conference on Computer and Communications Security (CCS ’16), pp. 830–842, 2016.",
+      "checkedUtc": "2026-12-23",
+      "metadataSource": "https://api.openalex.org/works/doi:10.1145/2976749.2978357",
+      "identityStatus": "OpenAlex title, year 2016 and first author Marcel Keller match the Master Catalog row. The note follows the OpenAlex abstract."
     }
   ]
 }

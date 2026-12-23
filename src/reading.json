@@ -1,5 +1,64 @@
 [
   {
+    "label": "Original SPDZ paper",
+    "citation": "Ivan Damgård, Valerio Pastro, Nigel P. Smart, Sarah Zakarias. Multiparty Computation from Somewhat Homomorphic Encryption. Advances in Cryptology – CRYPTO 2012, LNCS 7417, pp. 643–662, 2012.",
+    "doi": "10.1007/978-3-642-32009-5_38",
+    "catalogId": "CL10118",
+    "checkedUtc": "2026-12-23",
+    "note": "The protocol this lab is named after: a preprocessing phase that is independent of the function and the inputs, then an online phase secure against an active adversary who corrupts up to n−1 of the n players; the paper builds its preprocessing from somewhat homomorphic encryption, which this lab replaces with a trusted dealer."
+  },
+  {
+    "label": "Original multiplication-triple paper",
+    "citation": "Donald Beaver. Efficient Multiparty Protocols Using Circuit Randomization. Advances in Cryptology — CRYPTO ’91, pp. 420–432, 1992.",
+    "doi": "10.1007/3-540-46766-1_34",
+    "catalogId": "CL14915",
+    "checkedUtc": "2026-12-23",
+    "note": "Beaver’s circuit-randomization paper, the source of the preprocessed multiplication triples that Exhibit 2 spends to multiply two shared values."
+  },
+  {
+    "label": "MAC check that keeps the key secret",
+    "citation": "Ivan Damgård, Marcel Keller, Enrique Larraia, Valerio Pastro, Peter Scholl, Nigel P. Smart. Practical Covertly Secure MPC for Dishonest Majority – Or: Breaking the SPDZ Limits. Computer Security – ESORICS 2013, pp. 1–18, 2013.",
+    "doi": "10.1007/978-3-642-40203-6_1",
+    "catalogId": "EP2012-0642",
+    "checkedUtc": "2026-12-23",
+    "note": "Its new online phase checks MAC’d values without revealing the MAC key, so preprocessed data no longer has to be recomputed after one function evaluation; Exhibit 3 runs a check of this kind, and Exhibit 6 shows how running two of them at once can leak the key."
+  },
+  {
+    "label": "Inconsistent MAC keys as a privacy leak",
+    "citation": "Marcel Keller, Sela Navot, Nirvan Tyagi. Off-Key: Inconsistent MAC Keys Compromise Privacy in SPDZ-Family MPC. IACR Cryptology ePrint Archive, Paper 2026/2533, 2026 (preprint).",
+    "doi": null,
+    "officialSource": "https://eprint.iacr.org/2026/2533",
+    "linkLabel": "IACR ePrint 2026/2533",
+    "noDoiReason": "An IACR ePrint preprint: ePrint assigns no DOI, and OpenAlex lists no published version.",
+    "catalogId": "CL079",
+    "checkedUtc": "2026-12-23",
+    "note": "Reports privacy attacks on evaluated implementations that combine values and preprocessing authenticated under different MAC keys, where the accept or abort of the MAC check lets a corrupt party recover a secret or test a guess; Exhibit 4 adapts its residuals to this lab’s three parties."
+  },
+  {
+    "label": "Attack on delayed consistency checks",
+    "citation": "Andreas Brüggemann, Thomas Schneider. When Trying to Catch Cheaters Breaks the MPC: Breaking and Fixing Delayed Consistency Checks in Trident, Fantastic Four, SWIFT, and Quad. Advances in Cryptology – EUROCRYPT 2026, pp. 457–487, 2026.",
+    "doi": "10.1007/978-3-032-25324-8_16",
+    "catalogId": "CL094",
+    "checkedUtc": "2026-12-23",
+    "note": "Breaks and repairs the delayed consistency checks of four protocols from a different MPC family; Exhibit 5 and the Challenge adapt, in a small model modulo 17, how a message sent before a delayed check can reveal a masked bit even though the check then aborts."
+  },
+  {
+    "label": "MAC-key leak in SPDZ implementations",
+    "citation": "Alexander Kyster, Frederik Huss Nielsen, Sabine Oechsner, Peter Scholl. Rushing at SPDZ: On the Practical Security of Malicious MPC Implementations. 2025 IEEE Symposium on Security and Privacy (SP), pp. 2491–2508, 2025.",
+    "doi": "10.1109/sp61157.2025.00176",
+    "catalogId": "CL2844",
+    "checkedUtc": "2026-12-23",
+    "note": "Finds a MAC-key leak in the MAC check protocol of SPDZ that can be exploited when checks run concurrently, reports that two of the three implementations it analyses (MP-SPDZ, SCALE-MAMBA and FRESCO) are vulnerable, and proposes mitigations; Exhibit 6 runs the leak, the forgery it allows and the fixes."
+  },
+  {
+    "label": "Preprocessing from oblivious transfer (MASCOT)",
+    "citation": "Marcel Keller, Emmanuela Orsini, Peter Scholl. MASCOT: Faster Malicious Arithmetic Secure Computation with Oblivious Transfer. Proceedings of the 2016 ACM SIGSAC Conference on Computer and Communications Security (CCS ’16), pp. 830–842, 2016.",
+    "doi": "10.1145/2976749.2978357",
+    "catalogId": "EP2016-0505",
+    "checkedUtc": "2026-12-23",
+    "note": "Produces the multiplications of the preprocessing with oblivious transfer and consistency checks, with malicious security and a dishonest majority, instead of public-key operations for each one; it is one of the ways the lab names to replace the trusted dealer that fills its triple bank (Exhibit 7)."
+  },
+  {
     "label": "SHA-2 component",
     "citation": "National Institute of Standards and Technology (US). Secure Hash Standard (SHS). FIPS 180-4, NIST, 2015.",
     "doi": "10.6028/NIST.FIPS.180-4",

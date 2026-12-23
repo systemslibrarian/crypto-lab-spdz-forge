@@ -412,13 +412,34 @@
 
 <section id="further-reading" aria-labelledby="further-reading-title">
     <h2 id="further-reading-title">Further reading</h2>
-    <p>Construction specifications and implementation references for the components named below.</p>
-    <ul>
+    <p>The research papers and specifications behind this lab: where each construction comes from, the attacks and analyses that test it, and the standards it follows. Each note says what that source adds to this lab.</p>
+    <ul role="list">
+      <li><strong>Original SPDZ paper.</strong> Ivan Damgård, Valerio Pastro, Nigel P. Smart, Sarah Zakarias. Multiparty Computation from Somewhat Homomorphic Encryption. Advances in Cryptology – CRYPTO 2012, LNCS 7417, pp. 643–662, 2012. <a href="https://doi.org/10.1007/978-3-642-32009-5_38" target="_blank" rel="noopener noreferrer">doi:10.1007/978-3-642-32009-5_38</a>. The protocol this lab is named after: a preprocessing phase that is independent of the function and the inputs, then an online phase secure against an active adversary who corrupts up to n−1 of the n players; the paper builds its preprocessing from somewhat homomorphic encryption, which this lab replaces with a trusted dealer.</li>
+      <li><strong>Original multiplication-triple paper.</strong> Donald Beaver. Efficient Multiparty Protocols Using Circuit Randomization. Advances in Cryptology — CRYPTO ’91, pp. 420–432, 1992. <a href="https://doi.org/10.1007/3-540-46766-1_34" target="_blank" rel="noopener noreferrer">doi:10.1007/3-540-46766-1_34</a>. Beaver’s circuit-randomization paper, the source of the preprocessed multiplication triples that Exhibit 2 spends to multiply two shared values.</li>
+      <li><strong>MAC check that keeps the key secret.</strong> Ivan Damgård, Marcel Keller, Enrique Larraia, Valerio Pastro, Peter Scholl, Nigel P. Smart. Practical Covertly Secure MPC for Dishonest Majority – Or: Breaking the SPDZ Limits. Computer Security – ESORICS 2013, pp. 1–18, 2013. <a href="https://doi.org/10.1007/978-3-642-40203-6_1" target="_blank" rel="noopener noreferrer">doi:10.1007/978-3-642-40203-6_1</a>. Its new online phase checks MAC’d values without revealing the MAC key, so preprocessed data no longer has to be recomputed after one function evaluation; Exhibit 3 runs a check of this kind, and Exhibit 6 shows how running two of them at once can leak the key.</li>
+      <li><strong>Inconsistent MAC keys as a privacy leak.</strong> Marcel Keller, Sela Navot, Nirvan Tyagi. Off-Key: Inconsistent MAC Keys Compromise Privacy in SPDZ-Family MPC. IACR Cryptology ePrint Archive, Paper 2026/2533, 2026 (preprint). <a href="https://eprint.iacr.org/2026/2533" target="_blank" rel="noopener noreferrer">IACR ePrint 2026/2533</a>. Reports privacy attacks on evaluated implementations that combine values and preprocessing authenticated under different MAC keys, where the accept or abort of the MAC check lets a corrupt party recover a secret or test a guess; Exhibit 4 adapts its residuals to this lab’s three parties.</li>
+      <li><strong>Attack on delayed consistency checks.</strong> Andreas Brüggemann, Thomas Schneider. When Trying to Catch Cheaters Breaks the MPC: Breaking and Fixing Delayed Consistency Checks in Trident, Fantastic Four, SWIFT, and Quad. Advances in Cryptology – EUROCRYPT 2026, pp. 457–487, 2026. <a href="https://doi.org/10.1007/978-3-032-25324-8_16" target="_blank" rel="noopener noreferrer">doi:10.1007/978-3-032-25324-8_16</a>. Breaks and repairs the delayed consistency checks of four protocols from a different MPC family; Exhibit 5 and the Challenge adapt, in a small model modulo 17, how a message sent before a delayed check can reveal a masked bit even though the check then aborts.</li>
+      <li><strong>MAC-key leak in SPDZ implementations.</strong> Alexander Kyster, Frederik Huss Nielsen, Sabine Oechsner, Peter Scholl. Rushing at SPDZ: On the Practical Security of Malicious MPC Implementations. 2025 IEEE Symposium on Security and Privacy (SP), pp. 2491–2508, 2025. <a href="https://doi.org/10.1109/sp61157.2025.00176" target="_blank" rel="noopener noreferrer">doi:10.1109/sp61157.2025.00176</a>. Finds a MAC-key leak in the MAC check protocol of SPDZ that can be exploited when checks run concurrently, reports that two of the three implementations it analyses (MP-SPDZ, SCALE-MAMBA and FRESCO) are vulnerable, and proposes mitigations; Exhibit 6 runs the leak, the forgery it allows and the fixes.</li>
+      <li><strong>Preprocessing from oblivious transfer (MASCOT).</strong> Marcel Keller, Emmanuela Orsini, Peter Scholl. MASCOT: Faster Malicious Arithmetic Secure Computation with Oblivious Transfer. Proceedings of the 2016 ACM SIGSAC Conference on Computer and Communications Security (CCS ’16), pp. 830–842, 2016. <a href="https://doi.org/10.1145/2976749.2978357" target="_blank" rel="noopener noreferrer">doi:10.1145/2976749.2978357</a>. Produces the multiplications of the preprocessing with oblivious transfer and consistency checks, with malicious security and a dishonest majority, instead of public-key operations for each one; it is one of the ways the lab names to replace the trusted dealer that fills its triple bank (Exhibit 7).</li>
       <li><strong>SHA-2 component.</strong> National Institute of Standards and Technology (US). Secure Hash Standard (SHS). FIPS 180-4, NIST, 2015. <a href="https://doi.org/10.6028/NIST.FIPS.180-4" target="_blank" rel="noopener noreferrer">doi:10.6028/NIST.FIPS.180-4</a>. The defining SHA-256 and SHA-512 function specification for the hash component.</li>
     </ul>
   </section>
 
 <!-- END GENERATED FURTHER READING -->
+
+<!-- BEGIN GENERATED RELATED DEMOS -->
+
+<nav class="related-demos" aria-labelledby="related-demos-title">
+    <h2 id="related-demos-title">Related demos</h2>
+    <ul role="list">
+      <li><a href="https://systemslibrarian.github.io/crypto-lab-silent-tally/">Silent Tally</a></li>
+      <li><a href="https://systemslibrarian.github.io/crypto-lab-shamir-gate/">Shamir Gate</a></li>
+      <li><a href="https://systemslibrarian.github.io/crypto-lab-garbled-gate/">Garbled Gate</a></li>
+      <li><a href="https://systemslibrarian.github.io/crypto-lab-ot-gate/">OT Gate</a></li>
+    </ul>
+  </nav>
+
+<!-- END GENERATED RELATED DEMOS -->
 
 <footer class="scripture-footer">
       <p>

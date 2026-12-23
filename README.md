@@ -132,13 +132,6 @@ npm run test:mutations # replay three focused Off-Key mutations; each owning tes
 npm run test:challenge-mutations # replay the deliberate mistakes in the Challenge game; each owning test must fail
 ```
 
-## Related Demos
-
-- [crypto-lab-silent-tally](https://systemslibrarian.github.io/crypto-lab-silent-tally/) — the semi-honest, addition-only predecessor.
-- [crypto-lab-shamir-gate](https://systemslibrarian.github.io/crypto-lab-shamir-gate/) — polynomial secret sharing, honest majority.
-- [crypto-lab-garbled-gate](https://systemslibrarian.github.io/crypto-lab-garbled-gate/) — Yao's two-party boolean circuits.
-- [crypto-lab-ot-gate](https://systemslibrarian.github.io/crypto-lab-ot-gate/) — oblivious transfer.
-
 ## Build & Verify
 
 - **104 Vitest unit tests** across 11 files (`src/**/*.test.ts`), covering field arithmetic, share/open round trips, MAC accept/reject for every party and delta, the exact identity the MAC panel reports (Σσᵢ = macΔ − α·Δ, so only the precise forgery passes and a MAC-only edit still aborts), Beaver correctness on typical/boundary/randomized operands, single-use enforcement, the triple-reuse leak, the semi-honest vulnerable path *exhibiting* the flaw, the y = 0 case where the opening lie is absorbed and the product stays correct (SPDZ aborts anyway), the session-key consistency control, and the variance circuit incl. fail-closed edge cases — plus the adversarial message boundaries: tampered d and e openings abort; a regression test proves a final-only check would miss the opening attack (z′ = xy + δy verifies); the σ-last-sender cancellation succeeds against the unordered check and fails against commit-then-open; equivocation after commitment is caught; commitments are binding on value and nonce. Eleven Off-Key tests independently verify both residual formulas, same-context/non-leakage controls, unmasked recovery, masked bit inference, the private affine view, ordinary corruption, all bit/guess combinations, and fail-closed input bounds. Thirteen Challenge tests cover the win condition, the limits, the fresh random values and everything that a student's program sees. They play all 34 combinations of the hidden bit and λ₁: the worked attack wins all of them with the delayed check, and 17 of them without the error or with the immediate check.
@@ -159,8 +152,28 @@ npm run test:challenge-mutations # replay the deliberate mistakes in the Challen
 
 <!-- BEGIN GENERATED FURTHER READING -->
 
+The research papers and specifications behind this lab: where each construction comes from, the attacks and analyses that test it, and the standards it follows. Each note says what that source adds to this lab.
+
+- **Original SPDZ paper.** Ivan Damgård, Valerio Pastro, Nigel P. Smart, Sarah Zakarias. Multiparty Computation from Somewhat Homomorphic Encryption. Advances in Cryptology – CRYPTO 2012, LNCS 7417, pp. 643–662, 2012. [doi:10.1007/978-3-642-32009-5_38](https://doi.org/10.1007/978-3-642-32009-5_38). The protocol this lab is named after: a preprocessing phase that is independent of the function and the inputs, then an online phase secure against an active adversary who corrupts up to n−1 of the n players; the paper builds its preprocessing from somewhat homomorphic encryption, which this lab replaces with a trusted dealer.
+- **Original multiplication-triple paper.** Donald Beaver. Efficient Multiparty Protocols Using Circuit Randomization. Advances in Cryptology — CRYPTO ’91, pp. 420–432, 1992. [doi:10.1007/3-540-46766-1_34](https://doi.org/10.1007/3-540-46766-1_34). Beaver’s circuit-randomization paper, the source of the preprocessed multiplication triples that Exhibit 2 spends to multiply two shared values.
+- **MAC check that keeps the key secret.** Ivan Damgård, Marcel Keller, Enrique Larraia, Valerio Pastro, Peter Scholl, Nigel P. Smart. Practical Covertly Secure MPC for Dishonest Majority – Or: Breaking the SPDZ Limits. Computer Security – ESORICS 2013, pp. 1–18, 2013. [doi:10.1007/978-3-642-40203-6_1](https://doi.org/10.1007/978-3-642-40203-6_1). Its new online phase checks MAC’d values without revealing the MAC key, so preprocessed data no longer has to be recomputed after one function evaluation; Exhibit 3 runs a check of this kind, and Exhibit 6 shows how running two of them at once can leak the key.
+- **Inconsistent MAC keys as a privacy leak.** Marcel Keller, Sela Navot, Nirvan Tyagi. Off-Key: Inconsistent MAC Keys Compromise Privacy in SPDZ-Family MPC. IACR Cryptology ePrint Archive, Paper 2026/2533, 2026 (preprint). [IACR ePrint 2026/2533](https://eprint.iacr.org/2026/2533). Reports privacy attacks on evaluated implementations that combine values and preprocessing authenticated under different MAC keys, where the accept or abort of the MAC check lets a corrupt party recover a secret or test a guess; Exhibit 4 adapts its residuals to this lab’s three parties.
+- **Attack on delayed consistency checks.** Andreas Brüggemann, Thomas Schneider. When Trying to Catch Cheaters Breaks the MPC: Breaking and Fixing Delayed Consistency Checks in Trident, Fantastic Four, SWIFT, and Quad. Advances in Cryptology – EUROCRYPT 2026, pp. 457–487, 2026. [doi:10.1007/978-3-032-25324-8_16](https://doi.org/10.1007/978-3-032-25324-8_16). Breaks and repairs the delayed consistency checks of four protocols from a different MPC family; Exhibit 5 and the Challenge adapt, in a small model modulo 17, how a message sent before a delayed check can reveal a masked bit even though the check then aborts.
+- **MAC-key leak in SPDZ implementations.** Alexander Kyster, Frederik Huss Nielsen, Sabine Oechsner, Peter Scholl. Rushing at SPDZ: On the Practical Security of Malicious MPC Implementations. 2025 IEEE Symposium on Security and Privacy (SP), pp. 2491–2508, 2025. [doi:10.1109/sp61157.2025.00176](https://doi.org/10.1109/sp61157.2025.00176). Finds a MAC-key leak in the MAC check protocol of SPDZ that can be exploited when checks run concurrently, reports that two of the three implementations it analyses (MP-SPDZ, SCALE-MAMBA and FRESCO) are vulnerable, and proposes mitigations; Exhibit 6 runs the leak, the forgery it allows and the fixes.
+- **Preprocessing from oblivious transfer (MASCOT).** Marcel Keller, Emmanuela Orsini, Peter Scholl. MASCOT: Faster Malicious Arithmetic Secure Computation with Oblivious Transfer. Proceedings of the 2016 ACM SIGSAC Conference on Computer and Communications Security (CCS ’16), pp. 830–842, 2016. [doi:10.1145/2976749.2978357](https://doi.org/10.1145/2976749.2978357). Produces the multiplications of the preprocessing with oblivious transfer and consistency checks, with malicious security and a dishonest majority, instead of public-key operations for each one; it is one of the ways the lab names to replace the trusted dealer that fills its triple bank (Exhibit 7).
 - **SHA-2 component.** National Institute of Standards and Technology (US). Secure Hash Standard (SHS). FIPS 180-4, NIST, 2015. [doi:10.6028/NIST.FIPS.180-4](https://doi.org/10.6028/NIST.FIPS.180-4). The defining SHA-256 and SHA-512 function specification for the hash component.
 
 <!-- END GENERATED FURTHER READING -->
 
 The page and this list share `src/reading.json`. Run `npm run reading:write` in the application directory after editing it; the build runs `npm run reading:check`. [The verification record](docs/doi-verification.json) records bibliographic metadata and editions. Existing cryptographic code and dated research claims are unchanged.
+
+## Related demos
+
+<!-- BEGIN GENERATED RELATED DEMOS -->
+
+- [Silent Tally](https://systemslibrarian.github.io/crypto-lab-silent-tally/)
+- [Shamir Gate](https://systemslibrarian.github.io/crypto-lab-shamir-gate/)
+- [Garbled Gate](https://systemslibrarian.github.io/crypto-lab-garbled-gate/)
+- [OT Gate](https://systemslibrarian.github.io/crypto-lab-ot-gate/)
+
+<!-- END GENERATED RELATED DEMOS -->

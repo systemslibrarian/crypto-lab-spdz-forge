@@ -1,0 +1,6 @@
+[
+  { "id": "silent-tally", "title": "Silent Tally" },
+  { "id": "shamir-gate", "title": "Shamir Gate" },
+  { "id": "garbled-gate", "title": "Garbled Gate" },
+  { "id": "ot-gate", "title": "OT Gate" }
+]
