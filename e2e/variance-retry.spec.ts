@@ -99,7 +99,7 @@ test('ordinary variance preserves a count error until the rejected value is corr
   expect(violations).toEqual([])
 
   await general.fill('0')
-  await expect(status).toBeEmpty()
+  await expect(status).toHaveText('Compute variance again for the current inputs.')
   for (const count of await counts.all()) {
     await expect(count).not.toHaveAttribute('aria-invalid', 'true')
     await expect(count).toHaveAccessibleDescription(/Enter 1–6 decimal digits/)

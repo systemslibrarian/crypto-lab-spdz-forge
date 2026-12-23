@@ -170,7 +170,7 @@ test('ordinary variance shows a fraction and marks the rounded decimal', async (
   await county.fill('1')
   await expect(county).not.toHaveAttribute('aria-invalid', 'true')
   await expect(county).toHaveAccessibleDescription('Enter 1–6 decimal digits per count. Zero and leading zeros are accepted.')
-  await expect(result).toHaveText('')
+  await expect(result).toHaveText('Compute variance again for the current inputs.')
 })
 
 test('the shared bank counts withdrawals when a multiplication starts', async ({ page }) => {
