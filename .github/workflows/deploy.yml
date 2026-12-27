@@ -1,72 +1,41 @@
-name: Publish reviewed SPDZ Forge bank reading
+name: Deploy to GitHub Pages
+
 on:
   push:
     branches: [main]
+  workflow_dispatch:
+
 permissions:
   contents: read
+
 concurrency:
-  group: pages-${{ github.ref }}
-  cancel-in-progress: false
+  group: pages
+  cancel-in-progress: true
+
 jobs:
+  # The gate, called rather than copied -- the same file the Dependabot
+  # auto-merge waits on, so what merges a bump and what publishes it are
+  # one definition and cannot drift apart.
+  gate:
+    uses: ./.github/workflows/gate.yml
   build:
-    if: github.event.head_commit.message == 'Explain the SPDZ Forge triple bank meter'
+    needs: gate
     runs-on: ubuntu-latest
-    timeout-minutes: 12
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
         with:
-          fetch-depth: 2
-          persist-credentials: false
-      - name: Verify the exact reviewed changes
-        shell: bash
-        run: |
-          set -euo pipefail
-          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
-          test "$(git rev-parse HEAD^)" = "ca0af749d12da955a500d9303d2f40ac008788a9"
-          diff -u <(printf "%s\n" .github/workflows/deploy.yml e2e/variance-retry.spec.ts src/ui/panels/preprocessing.ts) <(git diff --name-only HEAD^ HEAD | LC_ALL=C sort)
-          sha256sum -c <<'CHECKSUMS'
-          7f96ad1252d3a455fe4eda6431208743fd3e1c383c421ce5e4080883480ba2e1  e2e/variance-retry.spec.ts
-          a99f2848ac99e59c7aa412bf940bcc290bf86dcadbee756624d9be4e04a72aea  src/ui/panels/preprocessing.ts
-          CHECKSUMS
-          git show HEAD^:.github/workflows/deploy.yml > .github/workflows/deploy.yml
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
-        with:
-          node-version: 24.24.0
+          node-version: 22
           cache: npm
       - run: npm ci
-      - name: Ordinary multiplication and variance
-        run: npx vitest run src/spdz/protocol.test.ts src/spdz/beaver.test.ts -t 'MPC result equals|consumes exactly|identical inputs|multiplies correctly|randomized rounds|single-use|honest checked'
-      - run: npm run build
-      - run: npx playwright install chromium
-      - name: Ordinary bank lesson and scoped accessibility
-        run: npm run test:a11y -- --workers=1 e2e/beaver-ordinary.spec.ts e2e/variance-retry.spec.ts
-      - name: Verify the reviewed production bytes and stamp the release
-        shell: bash
-        run: |
-          set -euo pipefail
-          cd dist
-          cat > "$RUNNER_TEMP/spdz-reviewed.sha256" <<'CHECKSUMS'
-          ce7a27f778328684740473d89d157b9adc6985bfd4d309df4cb518411270b1dd  ./assets/index-BLKeQHkX.js
-          6ffe6b958e456639f74be686ca5daeb8b4c2fa808d90b00c1e90c3b1328b6d76  ./assets/index-DNWKFNY0.css
-          76ffb075cbffbaf1efac1bc6d69430514f05e23ed427c9b31102b40f0945a69c  ./assets/runtime-D3EUSB7r.js
-          804dfee3754bb5f90af13d2c3f59768df69ce9dc0bc204dd67e1fb2138135842  ./index.html
-          8cbda7522cdf03a2d5590a0bf2fe6d3c5bd60539481af157273c555862ee888d  ./pyodide/pyodide-lock.json
-          22514b8be6980e28a02c8b1d6387ce8dfe666fc4edf8d547cff5dce29ff4d972  ./pyodide/pyodide.asm.mjs
-          e14d49ceca9b4a0e274ea918f3a898de2d3880b6e5573a6cfe1a2267ecc70329  ./pyodide/pyodide.asm.wasm
-          f126304e074782d62ef847d3f2d6c4e89872fa265b6d0e5ec8abdcb0699caf3d  ./pyodide/pyodide.mjs
-          2bd3394a145bfbbe5bbc9d9d6ab9136abbb986c6fef6c142b3a2962227aa5c28  ./pyodide/python_stdlib.zip
-          b42705f1f9e28254d2d6b7de1dee4fd3fb0c12e54b0c0153c283e903ff41a748  ./spdz-forge-python-kit.zip
-          CHECKSUMS
-          diff -u <(awk '{print $2}' "$RUNNER_TEMP/spdz-reviewed.sha256" | LC_ALL=C sort) <(find . -type f | LC_ALL=C sort)
-          sha256sum -c "$RUNNER_TEMP/spdz-reviewed.sha256"
-          printf '{"source_sha":"%s","repository":"%s","run":"%s"}\n' "$GITHUB_SHA" "$GITHUB_REPOSITORY" "$GITHUB_RUN_ID" > deployment.json
-          find . -type f ! -name artifact-manifest.sha256 -print0 | LC_ALL=C sort -z | xargs -0 sha256sum > artifact-manifest.sha256
-          sha256sum -c artifact-manifest.sha256
-      - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9
+      - name: Build (typecheck gates the build)
+        run: npm run build
+      - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5
         with:
           path: dist
+
   deploy:
-    needs: build
+    needs: [gate, build]
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -77,4 +46,4 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - id: deployment
-        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5
