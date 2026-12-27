@@ -41,6 +41,7 @@ export function renderPreprocessingPanel(mount: HTMLElement): void {
             'aria-valuemin': '0',
             'aria-valuemax': String(dealt),
             'aria-valuenow': String(available),
+            'aria-valuetext': `${available} of ${dealt} dealt triples available`,
             'aria-label': 'Unused triples remaining in the bank',
           },
           h('div', { class: 'meter-fill', style: `width:${pct}%` }),
@@ -58,6 +59,7 @@ export function renderPreprocessingPanel(mount: HTMLElement): void {
       'The ordinary multiplication walkthrough withdraws one triple as soon as you start. Variance withdraws four together before computing. The bank counts withdrawals even if you leave a walkthrough unfinished. Research panels can use their own triples.',
     ),
     stats,
+    h('p', { class: 'note' }, 'The bar shows the unused fraction of all triples dealt in this session.'),
     h(
       'div',
       { class: 'controls' },

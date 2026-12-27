@@ -15,6 +15,8 @@ test('ordinary variance keeps unused triples and offers a keyboard retry after i
   const meter = page.getByRole('meter', { name: 'Unused triples remaining in the bank' })
   const result = page.locator('#var-out')
   const status = page.locator('#panel-var').getByRole('status')
+  await expect(meter).toHaveAttribute('aria-valuetext', '8 of 8 dealt triples available')
+  await expect(page.locator('#panel-pre')).toContainText('unused fraction of all triples dealt in this session')
 
   for (const [i, input] of ['0', '3', '9'].entries()) {
     await page.locator(`#var-${i}`).fill(input)
@@ -49,7 +51,11 @@ test('ordinary variance keeps unused triples and offers a keyboard retry after i
   await refill.press('Enter')
   await expect(run).toBeFocused()
   await expect(meter).toHaveAttribute('aria-valuenow', '4')
+  await expect(meter).toHaveAttribute('aria-valuetext', '4 of 16 dealt triples available')
   await expect(result).toContainText('126 / 9 = 14.0000')
+  const bankScan = await new AxeBuilder({ page }).include('#panel-pre')
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze()
+  expect(bankScan.violations).toEqual([])
 })
 
 test('ordinary variance retires its short announcement and detailed evidence on edit', async ({ page }) => {
