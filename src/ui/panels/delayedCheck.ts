@@ -27,7 +27,7 @@ export function renderDelayedCheckPanel(mount: HTMLElement): void {
         h('div', { class: 'offkey-view', 'data-view': 'attacker' },
           h('h3', {}, 'Attacker-visible synthetic transcript'),
           h('p', {}, `Known: m_d=${t.publicMask}, λ₂=${t.knownMask2}, λ₃=${t.knownMask3}, first-gate field=${t.firstMessage}, second-gate field=${t.secondMessage}.`),
-          h('p', {}, `Delayed hash H(first field ∥ second field − offset): ${t.delayedDigest}`),
+          h('p', {}, 'Delayed hash H(first field ∥ second field − offset): ', h('code', { class: 'fe' }, t.delayedDigest)),
           h('p', {}, `Try each of 17 offsets: the matching offset is ${t.searchMatch}.`,
             inject.checked ? ` Because the injected change was +1, this equals the missing mask; d = m_d − λ₁ − λ₂ − λ₃ mod 17 = ${t.inferredInput}.` : ' With no injected change, this is zero; it is not the missing mask.'),
           inject.checked ? chip('alarm', '✗', 'Privacy lost before the eventual abort') : chip('ok', '✓', 'Honest control: no inferred input'),

@@ -481,3 +481,13 @@ test('the ordinary Beaver walkthrough recovers from sharing and refill interrupt
   await expect(stage).toContainText('6 × 7 mod p = 42')
   await expect(stage).toContainText('MAC check passed')
 })
+
+for (const width of [390, 320]) {
+  test(`the delayed-check hash wraps at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 844 })
+    await page.goto('.')
+    await page.getByRole('button', { name: 'Run two-gate trace' }).click()
+    await expect(page.locator('#delayed-out')).toContainText(/offset\): [0-9a-f]{64}/i)
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0)
+  })
+}

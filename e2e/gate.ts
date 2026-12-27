@@ -1214,6 +1214,16 @@ export async function driveAllStates(page: Page, theme: string): Promise<void> {
   await page.locator('#rush-schedule').focus();
   await scanAt('Rushing: the schedule select focused');
 
+  // ── Delayed check: the two-gate trace, with the injected error and without ─
+  await page.getByRole('button', { name: 'Run two-gate trace' }).click();
+  await expect(page.locator('#delayed-out')).toContainText('Privacy lost before the eventual abort');
+  await scanAt('Delayed check: +1 injected, the hash exposes the mask');
+
+  await page.locator('#delayed-inject').uncheck();
+  await page.getByRole('button', { name: 'Run two-gate trace' }).click();
+  await expect(page.locator('#delayed-out')).toContainText('Honest control: no inferred input');
+  await scanAt('Delayed check: nothing injected, honest control');
+
   // ── Offline preprocessing panel ──────────────────────────────────────────
   // The gauge is at 5/8 here, so its track is visible BESIDE its fill — which
   // is the only state in which the track boundary's contrast is answerable.
